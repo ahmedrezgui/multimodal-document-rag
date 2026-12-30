@@ -67,4 +67,5 @@ Thumbs.db
 *.gguf
 *.sqlite
 *.sqlite3
+*.sqlite3-*
 *.db

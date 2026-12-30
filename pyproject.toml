@@ -16,6 +16,9 @@ dependencies = [
     "uvicorn>=0.58,<0.59",
 ]
 
+[project.scripts]
+folio = "document_intelligence.cli:main"
+
 [dependency-groups]
 dev = [
     "httpx>=0.29,<0.30",
