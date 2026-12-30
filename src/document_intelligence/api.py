@@ -7,15 +7,34 @@ from contextlib import asynccontextmanager
 from importlib.metadata import version
 from typing import Literal
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from document_intelligence.config import Environment, Settings
 from document_intelligence.documents import document_routes
+from document_intelligence.questions import question_routes
 from document_intelligence.registry import Registry
 
 logger = logging.getLogger("uvicorn.error")
+
+
+class QueryLimit:
+    """Require bounded JSON before FastAPI buffers a query body."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] == "http" and scope["path"].rstrip("/").endswith("/query"):
+            length = dict(scope["headers"]).get(b"content-length", b"")
+            if not length.isdigit() or len(length) > 5 or int(length) > 8192:
+                await JSONResponse({"detail": "query_size"}, 413)(scope, receive, send)
+                return
+        await self.app(scope, receive, send)
 
 
 class Health(BaseModel):
@@ -43,8 +62,15 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    @app.exception_handler(RequestValidationError)
+    async def invalid_request(_: Request, __: RequestValidationError) -> JSONResponse:
+        return JSONResponse({"detail": "invalid_request"}, 422)
+
+    app.add_middleware(QueryLimit)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
-    app.include_router(document_routes(Registry(settings.storage_dir)))
+    store = Registry(settings.storage_dir)
+    app.include_router(document_routes(store))
+    app.include_router(question_routes(store, settings))
 
     @app.get("/api/health")
     async def check_health(response: Response) -> Health:
