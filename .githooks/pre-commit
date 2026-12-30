@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+
+git diff --cached --check
+
+if ! git diff --cached --quiet -- src tests pyproject.toml uv.lock; then
+    PATH="$PWD/.venv/bin:$PWD/.venv/Scripts:$PATH"
+    ruff check .
+    ruff format --check .
+fi
+
+if ! git diff --cached --quiet -- dashboard; then
+    npm --prefix dashboard run lint
+    npm --prefix dashboard run typecheck
+fi
