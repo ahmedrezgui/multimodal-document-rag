@@ -4,7 +4,8 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { App } from './App'
 
 beforeEach(() => {
-  vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => {})))
+  vi.stubGlobal('fetch', vi.fn((path: string) => path === '/api/documents'
+    ? Promise.resolve(Response.json([])) : new Promise<Response>(() => {})))
 })
 
 afterEach(() => {
@@ -16,7 +17,7 @@ it('explains the empty library and links back from the guide', async () => {
   vi.stubGlobal('scrollTo', vi.fn())
   const user = userEvent.setup()
   render(<App />)
-  expect(screen.getByRole('heading', { name: 'No documents yet' })).toBeVisible()
+  expect(await screen.findByRole('heading', { name: 'No documents yet' })).toBeVisible()
   await user.click(screen.getByRole('link', { name: 'View workspace guide' }))
   expect(await screen.findByRole('heading', { name: 'Workspace guide' })).toBeVisible()
   expect(screen.getByRole('link', { name: 'Guide' })).toHaveAttribute('aria-current', 'page')

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import {
-  ArrowLeft, ArrowRight, BookOpen, Files, LayoutGrid, Monitor, Moon, ShieldCheck, Sun,
+  ArrowLeft, BookOpen, LayoutGrid, Monitor, Moon, ShieldCheck, Sun,
 } from 'lucide-react'
+import { Library } from './Library'
 import { Connection } from './Connection'
 
 function Header({ guide }: { guide: boolean }) {
@@ -44,28 +45,6 @@ function Header({ guide }: { guide: boolean }) {
   )
 }
 
-function Library() {
-  return (
-    <section className="panel flex flex-col" aria-labelledby="library">
-      <div className="flex items-center gap-2.5 border-b border-line px-6 py-5">
-        <Files size={20} className="text-brand" />
-        <h2 id="library" className="font-semibold">Document library</h2>
-        <span className="rounded-md bg-canvas px-2 py-0.5 text-xs font-semibold text-muted">0</span>
-      </div>
-      <div className="flex min-h-100 grow flex-col items-center justify-center px-6 pt-6 pb-10 text-center">
-        <img src="/library.svg" alt="" width="274" height="175" className="mb-4" />
-        <h3 className="text-xl font-semibold tracking-tight">No documents yet</h3>
-        <p className="mt-2 max-w-85 text-sm/6 text-muted">
-          Your technical PDFs will appear here. Document import is unavailable in this version.
-        </p>
-        <a href="#guide" className="action primary mt-6">
-          View workspace guide <ArrowRight size={17} />
-        </a>
-      </div>
-    </section>
-  )
-}
-
 function Workspace() {
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
@@ -77,7 +56,7 @@ function Workspace() {
           <div>
             <h2 className="font-semibold">Local workspace</h2>
             <p className="mt-1.5 text-sm/6 text-muted">
-              This version runs on your machine. It doesn’t store PDFs or call external AI services.
+              PDFs and extracted text stay in your local registry. No document data goes to an AI service.
             </p>
           </div>
         </section>
@@ -91,8 +70,17 @@ function Guide() {
     <section className="panel max-w-3xl space-y-5 p-6 text-sm/6 text-muted sm:p-9">
       <h2 className="text-lg font-semibold text-ink">What can I do here?</h2>
       <p>
-        Folio is a local workspace for technical PDFs. The library is empty by design.
-        Import, search and question answering aren’t available in this version.
+        Import an unencrypted technical PDF up to 8 MiB and 100 pages. Folio saves the PDF
+        and extracts embedded text locally. Search and question answering are unavailable.
+      </p>
+      <p>
+        Expand a document to see page warnings and its ID. Image-only pages need visual review.
+        Tables can lose their layout. Importing identical bytes refreshes the same record.
+      </p>
+      <p>
+        The library shows the latest 50 imports. Use <code>uv run --locked folio list</code> from
+        the project root to see recent IDs. To delete a stored PDF and its extracted text,
+        run <code>uv run --locked folio delete DOCUMENT_ID</code> with its full ID and refresh the library.
       </p>
       <h2 className="text-lg font-semibold text-ink">Check the API connection</h2>
       <p>
