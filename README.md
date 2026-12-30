@@ -2,9 +2,9 @@
 
 Technical PDFs often split the evidence for a single question across paragraphs, tables and diagrams. This project aims to make answers traceable to the pages that support them.
 
-**Available today** — Folio is a local React workspace with a live FastAPI connection check. It shows the running API version, environment and last successful check. You can retry a failed request, switch themes and open the workspace guide.
+**Available today** — Import technical PDFs in Folio, a local React workspace backed by FastAPI. Inspect page warnings in the library and trace text chunks to their original documents, page numbers and character offsets through the CLI.
 
-The document library is empty by design. PDF import, retrieval, visual analysis and answer generation are unavailable. There are no retrieval or answer quality results yet.
+The current parser reads embedded text. Image-only pages stay in the record with a warning. OCR, visual analysis, search and answer generation are unavailable.
 
 ## Run locally
 
@@ -15,6 +15,7 @@ Use Python 3.12, Node.js 22.18.0 and npm 10. Start in the repository root with t
 ```sh
 python -m pip install uv==0.14.0
 uv sync --locked
+uv run --locked python scripts/build_corpus.py
 uv run --locked uvicorn document_intelligence.api:create_app --factory --no-access-log
 ```
 
@@ -26,11 +27,11 @@ npm ci
 npm run dev
 ```
 
-Open [Folio](http://127.0.0.1:5173) and select **Check connection**. If the check fails, try the [health endpoint](http://127.0.0.1:8000/api/health) directly.
+Open [Folio](http://127.0.0.1:5173), select **Import PDF** and choose `data/synthetic-v1/atlas.pdf`. Expand **Review 1 page** to see why the chart on page 3 has no text chunks.
 
-![Folio running locally in Chromium with an empty library and a successful FastAPI check](docs/workspace.png)
+![Folio showing an imported synthetic recorder manual with a warning on page 3](docs/workspace.png)
 
-See the [engineering guide](docs/development.md) for the request flow, API contract, tests, troubleshooting and privacy boundaries.
+Read the [ingestion and retention guide](docs/ingestion.md), [synthetic benchmark design](benchmark/v1/README.md) and [engineering guide](docs/development.md).
 
 ## Licensing
 

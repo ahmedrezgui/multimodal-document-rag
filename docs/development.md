@@ -67,9 +67,9 @@ The browser installation is needed only once per browser version. On Linux, add 
 
 | Layer | Evidence |
 | --- | --- |
-| [pytest](../tests/) | Configuration errors, HTTP status and headers, environment-specific schema access |
-| [Vitest and React Testing Library](../dashboard/src/Connection.test.tsx) | Loading, invalid responses, network errors, timeouts, cancellation and retries |
-| [Playwright](../dashboard/e2e/workspace.spec.ts) | Live API metadata through the built UI, recovery after a blocked request, mobile navigation and page width |
+| [pytest](../tests/) | Configuration, API contracts, upload limits, provenance, parser failures, CLI and registry lifecycle |
+| [Vitest and React Testing Library](../dashboard/src/Library.test.tsx) | Library validation, upload states, errors and [connection recovery](../dashboard/src/Connection.test.tsx) |
+| [Playwright](../dashboard/e2e/workspace.spec.ts) | Live API metadata, retry, mobile navigation, real PDF import, reload and deduplication |
 
 The Chromium run writes desktop and mobile captures to `dashboard/test-results/`. The README uses the desktop capture from a successful local run.
 
@@ -77,7 +77,7 @@ The Chromium run writes desktop and mobile captures to `dashboard/test-results/`
 
 ## Data and access
 
-Use loopback addresses for this single-user demo. There is no authentication, document storage, query logging or external AI provider. The startup event contains status, version and environment. The documented command disables Uvicorn access logs. Browser assets are served locally. Dependency installation and browser setup require access to package registries and download hosts.
+Use loopback addresses for this single-user demo. There is no authentication or external AI provider. The [local registry](ingestion.md) stores originals and extracted text. Browser tests use a separate registry under the test output directory. The startup event contains status, version and environment. The documented command disables Uvicorn access logs. Browser assets are served locally. Dependency installation and browser setup require access to package registries and download hosts.
 
 The Python lockfile is [uv.lock](../uv.lock). The dashboard uses [package-lock.json](../dashboard/package-lock.json). When changing frontend dependencies, review the [bundled notices](../dashboard/public/third-party-notices.txt), including the Inter font and Lucide icons.
 
