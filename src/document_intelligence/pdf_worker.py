@@ -36,13 +36,20 @@ def extract(data: bytes, settings: Chunking) -> Document:
             text = source.extract_text()
             text.encode("utf-8")
             warning = None if text.strip() else "no_text"
-            if warning is None and len(source.images):
-                warning = "contains_images"
         except (MemoryError, RecursionError):
             raise
         except Exception:
             # A damaged page must not renumber later evidence or expose parser errors.
             text, warning = "", "extraction_failed"
+        if warning is None:
+            try:
+                if len(source.images):
+                    warning = "contains_images"
+            except (MemoryError, RecursionError):
+                raise
+            except Exception:
+                # A broken image resource does not invalidate already extracted text.
+                warning = "image_check_failed"
         characters += len(text)
         if characters > MAX_CHARACTERS:
             raise IngestionError("text_limit")

@@ -2,6 +2,7 @@ const warnings = {
   no_text: 'No embedded text. Review the original page.',
   extraction_failed: 'Text extraction failed.',
   contains_images: 'Images present. Only embedded text was extracted.',
+  image_check_failed: 'Image inspection failed. Embedded text is available.',
 }
 
 type Warning = keyof typeof warnings

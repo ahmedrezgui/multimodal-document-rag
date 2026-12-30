@@ -33,7 +33,7 @@ class Page(BaseModel):
     id: str
     number: int
     text: str
-    warning: Literal["no_text", "extraction_failed", "contains_images"] | None
+    warning: Literal["no_text", "extraction_failed", "contains_images", "image_check_failed"] | None
     chunks: list[Chunk]
 
 

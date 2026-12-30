@@ -87,6 +87,18 @@ def test_page_failure_and_text_limit(corpus: Path, monkeypatch: pytest.MonkeyPat
     assert all(p.warning == "extraction_failed" and not p.text for p in result.pages)
 
 
+def test_image_failure_preserves_text(corpus: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    def damaged_image(_: PageObject) -> None:
+        raise ValueError("damaged image")
+
+    monkeypatch.setattr(PageObject, "images", property(damaged_image))
+    doc = pdf_worker.extract((corpus / "atlas.pdf").read_bytes(), Chunking())
+    assert doc.pages[0].warning == "image_check_failed"
+    assert "Drift" in doc.pages[0].text
+    assert doc.pages[0].chunks
+    assert doc.pages[2].warning == "no_text"
+
+
 def test_parser_timeout(corpus: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     def hang(*args: object, **kwargs: object) -> None:
         assert kwargs["timeout"] == ingestion.TIMEOUT_SECONDS
