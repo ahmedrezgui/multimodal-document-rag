@@ -1,0 +1,50 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-canvas: #f6f8fc;
+  --color-surface: #fff;
+  --color-line: #dfe5ef;
+  --color-ink: #14213b;
+  --color-muted: #57667e;
+  --color-brand: #2359d6;
+  --color-tint: #edf4ff;
+  --color-success: #08734f;
+  --color-positive: #e4f8ef;
+  --color-error: #ae3232;
+  --color-negative: #fff0ef;
+}
+
+.dark {
+  color-scheme: dark;
+  --color-canvas: #0e1626;
+  --color-surface: #172237;
+  --color-line: #2d3b54;
+  --color-ink: #f0f5ff;
+  --color-muted: #adbad0;
+  --color-brand: #94baff;
+  --color-tint: #203351;
+  --color-success: #77deb2;
+  --color-positive: #103d35;
+  --color-error: #ffb1ac;
+  --color-negative: #49272f;
+}
+
+@layer base {
+  :focus-visible { outline: 3px solid var(--color-brand); outline-offset: 3px; }
+  button:enabled { cursor: pointer; }
+  svg { flex-shrink: 0; }
+}
+
+@layer components {
+  .shell { @apply mx-auto w-[90%] max-w-6xl; }
+  .panel { @apply rounded-2xl border border-line bg-surface shadow-xs; }
+  .action {
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors;
+  }
+  .primary { @apply bg-blue-600 text-white shadow-sm hover:bg-blue-700; }
+  .tab {
+    @apply flex items-center gap-2 border-b-2 border-transparent px-1 text-sm font-medium text-muted hover:text-brand;
+  }
+  .tab[aria-current] { @apply border-brand text-brand; }
+}
