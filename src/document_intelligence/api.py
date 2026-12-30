@@ -9,8 +9,11 @@ from typing import Literal
 
 from fastapi import FastAPI, Response
 from pydantic import BaseModel
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from document_intelligence.config import Environment, Settings
+from document_intelligence.documents import document_routes
+from document_intelligence.registry import Registry
 
 logger = logging.getLogger("uvicorn.error")
 
@@ -39,6 +42,9 @@ def create_app() -> FastAPI:
         redoc_url=None,
         lifespan=lifespan,
     )
+
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
+    app.include_router(document_routes(Registry(settings.storage_dir)))
 
     @app.get("/api/health")
     async def check_health(response: Response) -> Health:

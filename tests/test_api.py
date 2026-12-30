@@ -16,7 +16,7 @@ def anyio_backend() -> str:
 async def test_health_and_schema(environment: str, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("DI_ENVIRONMENT", environment)
     transport = ASGITransport(app=create_app())
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
+    async with AsyncClient(transport=transport, base_url="http://localhost") as client:
         response = await client.get("/api/health", headers={"Origin": "https://example.org"})
         assert response.status_code == 200
         assert response.json() == {
