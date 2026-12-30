@@ -6,7 +6,18 @@ from document_intelligence.ingestion import ingest
 from document_intelligence.local import LocalModels, ModelError
 from document_intelligence.metrics import page_metrics
 from document_intelligence.registry import Registry
-from document_intelligence.retrieval import Hit, Index, best_pages, cosine
+from document_intelligence.retrieval import Hit, Index, best_pages, cosine, fuse, rerank
+
+
+def test_fusion_and_reranking() -> None:
+    a = Hit(id="a", page=1, text="input voltage", score=9999)
+    b = Hit(id="b", page=2, text="voltage", score=0.01)
+    fused = fuse([a, b], [b, b])
+    assert [h.page for h in fused] == [2, 1]
+    assert fused[0].score == pytest.approx(1 / 62 + 1 / 61)
+    assert rerank("input voltage", fused)[0].page == 1
+    assert [h.page for h in fuse([a, b], [b, a])] == [1, 2]
+    assert not fuse([], [])
 
 
 def test_sparse(corpus: Path) -> None:

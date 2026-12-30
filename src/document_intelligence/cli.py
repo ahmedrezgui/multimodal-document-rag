@@ -51,7 +51,7 @@ def main() -> int:
     query = commands.add_parser("query")
     query.add_argument("document_id")
     query.add_argument("question")
-    query.add_argument("--method", choices=["bm25", "dense"], default="bm25")
+    query.add_argument("--method", choices=["bm25", "dense", "hybrid", "reranked"], default="bm25")
     query.add_argument("-k", type=int, choices=range(1, 11), default=3)
     commands.add_parser("list", help="Show the 50 most recent records")
     commands.add_parser("inspect", help="Print extracted text and spans").add_argument(
