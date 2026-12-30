@@ -1,0 +1,10 @@
+{"id":"a1","document":"atlas","kind":"text","question":"What file extension does Atlas use?","answer":".atl","pages":[1]}
+{"id":"a2","document":"atlas","kind":"table","question":"What is the Burst interval?","answer":"40 ms","pages":[2]}
+{"id":"a3","document":"atlas","kind":"cross-page","question":"What interval does the default Atlas profile use?","answer":"Drift, 240 ms","pages":[1,2]}
+{"id":"a4","document":"atlas","kind":"chart","question":"Which bar is tallest, counting from the left?","answer":"Second","pages":[3]}
+{"id":"a5","document":"atlas","kind":"unanswerable","question":"How many sessions can Atlas store?","answer":null,"pages":[]}
+{"id":"o1","document":"orion","kind":"text","question":"Quelle est l’extension des exports Orion ?","answer":".orn","pages":[1]}
+{"id":"o2","document":"orion","kind":"table","question":"Quel est l’intervalle du profil Balise ?","answer":"150 ms","pages":[2]}
+{"id":"o3","document":"orion","kind":"cross-page","question":"Quel est l’intervalle du profil par défaut d’Orion ?","answer":"Sonde, 720 ms","pages":[1,2]}
+{"id":"o4","document":"orion","kind":"chart","question":"Quelle barre est la plus haute en partant de la gauche ?","answer":"Première","pages":[3]}
+{"id":"o5","document":"orion","kind":"unanswerable","question":"Quelle est la capacité de stockage d’Orion ?","answer":null,"pages":[]}

@@ -1,0 +1,54 @@
+[
+  {
+    "key": "atlas",
+    "split": "development",
+    "language": "en",
+    "title": "Atlas telemetry recorder",
+    "text": "The default recording profile is Drift. Export sessions use the .atl extension.",
+    "table": [
+      [
+        "Profile",
+        "Interval (ms)"
+      ],
+      [
+        "Drift",
+        "240"
+      ],
+      [
+        "Burst",
+        "40"
+      ]
+    ],
+    "bars": [
+      2,
+      4,
+      1
+    ]
+  },
+  {
+    "key": "orion",
+    "split": "held-out",
+    "language": "fr",
+    "title": "Orion - journal de diagnostic",
+    "text": "Le profil par défaut est Sonde. Les fichiers exportés portent l'extension .orn.",
+    "table": [
+      [
+        "Profil",
+        "Intervalle (ms)"
+      ],
+      [
+        "Balise",
+        "150"
+      ],
+      [
+        "Sonde",
+        "720"
+      ]
+    ],
+    "bars": [
+      4,
+      1,
+      3
+    ]
+  }
+]
