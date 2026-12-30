@@ -41,6 +41,14 @@ class Registry:
                         original BLOB NOT NULL
                     )"""
                 )
+                db.execute("PRAGMA foreign_keys=ON")
+                db.execute(
+                    """CREATE TABLE IF NOT EXISTS features (
+                        document_id TEXT REFERENCES documents(id) ON DELETE CASCADE,
+                        kind TEXT, fingerprint TEXT, payload TEXT, built_at TEXT,
+                        PRIMARY KEY (document_id, kind)
+                    )"""
+                )
                 yield db
         except (sqlite3.Error, OSError, ValidationError) as exc:
             raise StorageError("storage_unavailable") from exc
@@ -65,6 +73,7 @@ class Registry:
             warnings={p.number: p.warning for p in doc.pages if p.warning},
         )
         with self._connection() as db:
+            db.execute("DELETE FROM features WHERE document_id=?", (doc.id,))
             db.execute(
                 """INSERT INTO documents VALUES (?, ?, ?, ?)
                    ON CONFLICT(id) DO UPDATE SET summary=excluded.summary,
@@ -85,6 +94,21 @@ class Registry:
         with self._connection() as db:
             row = db.execute("SELECT evidence FROM documents WHERE id=?", (document_id,)).fetchone()
             return Document.model_validate_json(row[0]) if row else None
+
+    def feature(self, doc_id: str, kind: str, fingerprint: str) -> str | None:
+        with self._connection() as db:
+            row = db.execute(
+                "SELECT payload FROM features WHERE document_id=? AND kind=? AND fingerprint=?",
+                (doc_id, kind, fingerprint),
+            ).fetchone()
+            return row[0] if row else None
+
+    def save_feature(self, doc_id: str, kind: str, fingerprint: str, data: str) -> None:
+        with self._connection() as db:
+            db.execute(
+                "INSERT OR REPLACE INTO features VALUES (?, ?, ?, ?, ?)",
+                (doc_id, kind, fingerprint, data, datetime.now(UTC).isoformat()),
+            )
 
     def delete(self, document_id: str) -> bool:
         """Remove one PDF and its evidence in the same transaction."""

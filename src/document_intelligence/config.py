@@ -16,3 +16,4 @@ class Settings(BaseSettings):
 
     environment: Environment = "development"
     storage_dir: Path = Field(default_factory=lambda: Path.home() / ".folio")
+    local_models: bool = False
