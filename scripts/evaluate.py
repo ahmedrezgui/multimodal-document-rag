@@ -1,0 +1,167 @@
+"""Evaluate frozen synthetic v1 only. No arbitrary registry or external provider access."""
+
+import argparse
+import json
+import platform
+import subprocess
+import sys
+from datetime import UTC, datetime
+from importlib.metadata import version
+from math import ceil
+from pathlib import Path
+from statistics import mean, median
+from tempfile import TemporaryDirectory
+from time import perf_counter
+
+import psutil
+
+from document_intelligence.answers import Extract, LocalGenerator, answer
+from document_intelligence.local import LocalModels
+from document_intelligence.metrics import page_metrics
+from document_intelligence.registry import Registry
+from document_intelligence.search import MODES, Search
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def elapsed(start: float) -> float:
+    return round((perf_counter() - start) * 1000, 4)
+
+
+def aggregate(rows: list[dict]) -> list[dict]:
+    result = []
+    for method in dict.fromkeys(r["method"] for r in rows):
+        for split in ("development", "held-out"):
+            subset = [r for r in rows if r["method"] == method and r["split"] == split]
+            scored = [r for r in subset if r["gold"]]
+            if not scored:
+                continue
+            times = sorted(r["retrieval_ms"] for r in subset)
+            metrics = {
+                name: round(mean(r[name] for r in scored), 4)
+                for name in ("recall1", "recall2", "mrr2", "ndcg2")
+            }
+            result.append(
+                {
+                    "method": method,
+                    "split": split,
+                    "answerable": len(scored),
+                    "queries": len(subset),
+                    **metrics,
+                    "p50_ms": median(times),
+                    "p95_ms": times[ceil(len(times) * 0.95) - 1],
+                }
+            )
+    return result
+
+
+def run(output: Path, full: bool, folder: Path) -> None:
+    questions = [
+        json.loads(s)
+        for s in (ROOT / "benchmark/v1/questions.jsonl").read_text(encoding="utf-8").splitlines()
+    ]
+    subprocess.run(
+        [sys.executable, str(ROOT / "scripts/build_corpus.py"), "--output", str(folder)], check=True
+    )
+    metadata = json.loads((folder / "manifest.json").read_text())
+    store = Registry(folder)
+    ids = {}
+    for src in metadata["documents"]:
+        start = perf_counter()
+        summary = store.add((folder / src["file"]).read_bytes(), src["file"])
+        src["ingestion_ms"] = elapsed(start)
+        assert summary.id == "doc_" + src["sha256"]
+        ids[src["key"]] = summary.id
+    rows = []
+    report = {
+        "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        if (ROOT / ".git").exists()
+        else None,
+        "utc": datetime.now(UTC).isoformat(),
+        "os": platform.system(),
+        "python": platform.python_version(),
+        "versions": {
+            p: version(p) for p in ("pypdf", "pypdfium2", "pillow", "document-intelligence")
+        },
+        "corpus": metadata,
+        "seed": 42,
+        "top_k": 2,
+        "chunk_chars": 800,
+        "model_digests": {},
+        "builds": [],
+        "rows": rows,
+    }
+    if full:
+        report["ollama"] = LocalModels().call("version")["version"]
+    output.parent.mkdir(parents=True, exist_ok=True)
+    for mode in MODES if full else ["bm25"]:
+        for src in metadata["documents"]:
+            doc_id = ids[src["key"]]
+            start = perf_counter()
+            search = Search(store, doc_id, mode)
+            report["builds"].append(
+                {
+                    "document": src["key"],
+                    "mode": mode,
+                    "ms": elapsed(start),
+                    "tokens": search.models.tokens if search.models else 0,
+                }
+            )
+            if search.models:
+                report["model_digests"].update(search.models.digests)
+            for q in questions:
+                if q["document"] != src["key"]:
+                    continue
+                if search.models:
+                    search.models = LocalModels()
+                start = perf_counter()
+                hits = search.query(q["question"], 2)
+                pages = [h.page for h in hits]
+                row = {
+                    "id": q["id"],
+                    "split": src["split"],
+                    "kind": q["kind"],
+                    "method": mode,
+                    "pages": pages,
+                    "gold": q["pages"],
+                    "retrieval_ms": elapsed(start),
+                }
+                if search.models:
+                    row["retrieval_tokens"] = search.models.tokens
+                    report["model_digests"].update(search.models.digests)
+                if q["pages"]:
+                    gold = set(q["pages"])
+                    metrics = page_metrics(pages, gold, 2)
+                    row.update(
+                        recall1=page_metrics(pages, gold, 1)["recall"],
+                        **{k + "2": v for k, v in metrics.items()},
+                    )
+                if mode in {"bm25", "visual"}:
+                    start = perf_counter()
+                    models = LocalModels() if mode == "visual" else None
+                    generator = LocalGenerator(models, store, doc_id) if models else Extract()
+                    response = answer(q["question"], hits, generator)
+                    row.update(
+                        answer=response.text,
+                        status=response.status,
+                        cited=[h.page for h in hits if h.id in response.citations],
+                        reference=q["answer"],
+                        generation_ms=elapsed(start),
+                        generation_tokens=models.tokens if models else 0,
+                    )
+                row["parent_rss_bytes"] = psutil.Process().memory_info().rss
+                rows.append(row)
+                print(mode, q["id"], pages, row.get("status", ""), flush=True)
+                report["summary"] = aggregate(rows)
+                output.write_text(
+                    json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+                )
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--full", action="store_true", help="Use locally installed Ollama models")
+    cli.add_argument("--output", type=Path, default=ROOT / "reports/generated/evaluation.json")
+    args = cli.parse_args()
+    with TemporaryDirectory() as temp:
+        run(args.output, args.full, Path(temp))

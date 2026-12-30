@@ -24,6 +24,7 @@ folio = "document_intelligence.cli:main"
 
 [dependency-groups]
 dev = [
+    "psutil>=7,<9",
     "pytest>=9,<10",
     "reportlab>=5.2,<5.3",
     "ruff>=0.17,<0.18",
