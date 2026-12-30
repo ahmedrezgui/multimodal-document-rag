@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import {
   ArrowLeft, ArrowRight, BookOpen, Files, LayoutGrid, Monitor, Moon, ShieldCheck, Sun,
 } from 'lucide-react'
+import { Connection } from './Connection'
 
 function Header({ guide }: { guide: boolean }) {
   const [dark, setDark] = useState(false)
@@ -70,6 +71,7 @@ function Workspace() {
     <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
       <Library />
       <aside className="flex flex-col gap-5">
+        <Connection />
         <section className="flex gap-3 rounded-2xl border border-brand/15 bg-tint p-6">
           <ShieldCheck size={21} className="text-brand" />
           <div>
@@ -92,10 +94,16 @@ function Guide() {
         Folio is a local workspace for technical PDFs. The library is empty by design.
         Import, search and question answering aren’t available in this version.
       </p>
+      <h2 className="text-lg font-semibold text-ink">Check the API connection</h2>
       <p>
-        Use the sun or moon button to switch themes for this session.
-        You can navigate between views with your browser’s Back and Forward buttons.
+        The workspace requests <code>/api/health</code> when you open it. Connected means
+        the API responded at the time shown. Select Check connection to refresh the result.
       </p>
+      <p>
+        If the check fails, start the API from the project root, then select Retry connection.
+        The dashboard expects the server on port 8000.
+      </p>
+      <pre className="overflow-auto rounded-lg bg-canvas p-4 text-ink"><code>uv run --locked uvicorn document_intelligence.api:create_app --factory --no-access-log</code></pre>
       <a href="#workspace" className="action primary"><ArrowLeft size={17} /> Back to workspace</a>
     </section>
   )
