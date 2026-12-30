@@ -8,10 +8,19 @@ version = "0.1.0"
 description = "Local document intelligence workspace for technical PDFs"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-dependencies = ["pydantic-settings>=2.16,<3"]
+dependencies = [
+    "fastapi>=0.170,<0.171",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "uvicorn>=0.58,<0.59",
+]
 
 [dependency-groups]
-dev = ["pytest>=9,<10", "ruff>=0.17,<0.18"]
+dev = [
+    "httpx>=0.29,<0.30",
+    "pytest>=9,<10",
+    "ruff>=0.17,<0.18",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
