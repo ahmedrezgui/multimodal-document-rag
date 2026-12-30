@@ -95,6 +95,11 @@ class Registry:
             row = db.execute("SELECT evidence FROM documents WHERE id=?", (document_id,)).fetchone()
             return Document.model_validate_json(row[0]) if row else None
 
+    def original(self, document_id: str) -> bytes | None:
+        with self._connection() as db:
+            row = db.execute("SELECT original FROM documents WHERE id=?", (document_id,)).fetchone()
+            return row[0] if row else None
+
     def feature(self, doc_id: str, kind: str, fingerprint: str) -> str | None:
         with self._connection() as db:
             row = db.execute(

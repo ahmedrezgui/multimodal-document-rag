@@ -7,9 +7,9 @@ from pathlib import Path
 
 from document_intelligence.config import Settings
 from document_intelligence.ingestion import MAX_BYTES, IngestionError
-from document_intelligence.local import LocalModels, ModelError
+from document_intelligence.local import ModelError
 from document_intelligence.registry import Registry, StorageError
-from document_intelligence.retrieval import Index
+from document_intelligence.search import MODES, Search
 
 
 def run(args: argparse.Namespace, registry: Registry) -> object:
@@ -21,24 +21,18 @@ def run(args: argparse.Namespace, registry: Registry) -> object:
             return registry.add(source.read(MAX_BYTES + 1), path.name).model_dump(mode="json")
     if args.command == "list":
         return [item.model_dump(mode="json") for item in registry.recent()]
+    if args.command == "index":
+        index = Search(registry, args.document_id, "dense").index
+        return {"id": args.document_id, "vectors": len(index.vectors)}
+    if args.command == "query":
+        hits = Search(registry, args.document_id, args.method).query(args.question, args.k)
+        return [hit.model_dump() for hit in hits]
     if args.command == "delete":
         if registry.delete(args.document_id):
             return {"deleted": args.document_id}
     else:
         doc = registry.get(args.document_id)
         if doc:
-            if args.command in {"index", "query"}:
-                index = Index(doc)
-                models = None
-                if args.command == "index" or args.method != "bm25":
-                    models = LocalModels()
-                    index.prepare(models, registry)
-                if args.command == "index":
-                    return {"id": doc.id, "vectors": len(index.vectors)}
-                if not 1 <= len(args.question.strip()) <= 500:
-                    raise IngestionError("invalid_query")
-                hits = index.search(args.question, args.method, args.k, models)
-                return [hit.model_dump() for hit in hits]
             return doc.model_dump(mode="json")
     raise IngestionError("document_not_found")
 
@@ -51,7 +45,7 @@ def main() -> int:
     query = commands.add_parser("query")
     query.add_argument("document_id")
     query.add_argument("question")
-    query.add_argument("--method", choices=["bm25", "dense", "hybrid", "reranked"], default="bm25")
+    query.add_argument("--method", choices=MODES, default="bm25")
     query.add_argument("-k", type=int, choices=range(1, 11), default=3)
     commands.add_parser("list", help="Show the 50 most recent records")
     commands.add_parser("inspect", help="Print extracted text and spans").add_argument(

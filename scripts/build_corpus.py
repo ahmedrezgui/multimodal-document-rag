@@ -5,7 +5,7 @@ import json
 from hashlib import sha256
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFont
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen.canvas import Canvas
 
@@ -43,6 +43,28 @@ def render(record: dict, path: Path) -> None:
     pdf.save()
 
 
+def visual_fixture(path: Path) -> None:
+    """Separate unscored raster text and diagram checks outside frozen v1."""
+    pdf = Canvas(str(path), pagesize=(600, 400), invariant=1)
+    for diagram in (False, True):
+        image = Image.new("RGB", (900, 600), "white")
+        draw = ImageDraw.Draw(image)
+        font = ImageFont.load_default(size=38)
+        if diagram:
+            for x, label in [(30, "Sensor"), (340, "Buffer"), (650, "Archive")]:
+                draw.rectangle((x, 230, x + 210, 350), outline="navy", width=4)
+                draw.text((x + 20, 260), label, fill="black", font=font)
+            for x in (240, 550):
+                draw.line((x, 290, x + 90, 290), fill="black", width=5)
+                draw.polygon([(x + 98, 290), (x + 78, 280), (x + 78, 300)], fill="black")
+        else:
+            draw.text((54, 160), "Delta recorder", fill="navy", font=font)
+            draw.text((54, 250), "The archive code is RIVER.", fill="black", font=font)
+        pdf.drawImage(ImageReader(image), 0, 0, 600, 400)
+        pdf.showPage()
+    pdf.save()
+
+
 def build(output: Path) -> None:
     records = json.loads((ROOT / "benchmark/v1/corpus.json").read_text(encoding="utf-8"))
     output.mkdir(parents=True, exist_ok=True)
@@ -67,4 +89,6 @@ def build(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "data/synthetic-v1")
-    build(parser.parse_args().output)
+    args = parser.parse_args()
+    build(args.output)
+    visual_fixture(args.output / "delta-smoke.pdf")
