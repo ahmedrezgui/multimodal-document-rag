@@ -1,9 +1,18 @@
 import json
 import subprocess
 import sys
+from hashlib import sha256
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_reviewed_v1_inputs_are_unchanged() -> None:
+    for name, digest in {
+        "corpus.json": "fc96c26631cf4b3e0c3576edeab071c697e7f5bd0edac18f9a2074dd22b0d517",
+        "questions.jsonl": "2f6657ee608f47e783901d955a7503e66d64ecab9527c5a81ddc03712ba5c82d",
+    }.items():
+        assert sha256((ROOT / "benchmark/v1" / name).read_bytes()).hexdigest() == digest
 
 
 def test_question_inventory() -> None:
