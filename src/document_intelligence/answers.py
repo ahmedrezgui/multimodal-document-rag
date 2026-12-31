@@ -64,9 +64,9 @@ UNSAFE = re.compile(
 
 class Draft(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    status: Status
     answer: str = Field(max_length=800)
     sources: list[int] = Field(max_length=3)
+    status: Status
 
 
 class Answer(BaseModel):
@@ -113,11 +113,14 @@ class LocalGenerator:
             sources.append(source)
         return self.models.generate(
             "Answer only from the supplied evidence, in the question language. "
-            "Use status insufficient when not supported or conflicting for contradictions. "
+            "Set status to supported if evidence answers the question. If evidence is missing, "
+            "set status to insufficient. If sources disagree, set status to conflicting. "
             "Do not invent values. Return the shortest precise answer including units. "
             "Do not put URLs, page numbers or references in the answer. List only the "
             "1-based source numbers that support it in sources. If insufficient, use empty "
-            "answer and sources. OCR is fallible. Inspect attached images directly.",
+            "answer and sources. OCR is fallible. Inspect attached images directly. "
+            'Example: {"answer":"12 cm","sources":[1],"status":"supported"}. '
+            'When missing: {"answer":"","sources":[],"status":"insufficient"}.',
             json.dumps({"question": question, "evidence": sources}, ensure_ascii=False),
             Draft,
             images,
@@ -137,6 +140,18 @@ def answer(question: str, hits: list[Hit], generator: Generator) -> Answer:
     citations = list(dict.fromkeys(context[i - 1].id for i in draft.sources))
     if draft.status == "conflicting":
         return Answer(status="conflicting", citations=citations) if len(citations) > 1 else abstain
-    if not draft.answer.strip():
+    if not draft.answer.strip() or draft.answer.strip().casefold() in {
+        "insufficient",
+        "conflicting",
+        "unknown",
+        "supported",
+    }:
         return abstain
+    cited = [h for h in context if h.id in citations]
+    if all(h.source != "image" or h.text.strip() for h in cited):
+        # Lexical support is a conservative guard, not a proof of entailment.
+        evidence_terms = set(words(" ".join(h.text for h in cited)))
+        claims = set(words(draft.answer)) - STOP
+        if not claims or not claims.issubset(evidence_terms):
+            return abstain
     return Answer(status="supported", text=draft.answer.strip(), citations=citations)
