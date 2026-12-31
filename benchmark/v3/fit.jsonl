@@ -1,0 +1,20 @@
+{"id":"fit-01","kind":"text","question":"In the article's definition of load factor, what is the denominator when generation over a period is expressed as a proportion?","answer":"The maximum possible electricity output over the same period.","pages":[1]}
+{"id":"fit-02","kind":"text","question":"What approximate shares of installed wind and anaerobic digestion capacity does the FiT scheme support?","answer":"Wind 2% and anaerobic digestion 46%.","pages":[1]}
+{"id":"fit-03","kind":"chart","question":"Which technology is represented by the highest median line throughout Chart 1 and what do its error bars denote?","answer":"Hydro. The bars represent the interquartile range.","pages":[2]}
+{"id":"fit-04","kind":"chart","question":"What RSQ value accompanies the fitted line in the daily sun hours plot in Chart 2?","answer":"0.68.","pages":[2]}
+{"id":"fit-05","kind":"text","question":"For PV in 2024/25, how does the weighted mean load factor compare with the median?","answer":"The weighted mean is 8.3%, below the median of 9.2%.","pages":[2]}
+{"id":"fit-06","kind":"text","question":"Why is the weighted mean wind load factor higher than the median, and how high was the mean in 2024/25?","answer":"Larger wind farms tend to be more efficient and pull the weighted mean up to 24.6%.","pages":[3]}
+{"id":"fit-07","kind":"text","question":"What decline in average rainfall accompanied the 7.2 percentage point drop in the hydro median?","answer":"12%.","pages":[3]}
+{"id":"fit-08","kind":"chart","question":"In Chart 3, which quantity uses the dotted blue line and which uses the solid red line?","answer":"Blue dots show average sunlight hours. Red shows median solar load factor.","pages":[3]}
+{"id":"fit-09","kind":"chart","question":"What units are shown on the left and right vertical axes of the quarterly wind chart?","answer":"Knots on the left and percent on the right.","pages":[4]}
+{"id":"fit-10","kind":"text","question":"What two explanations are suggested for low solar load factors in London?","answer":"Particles settling on panels and shading from tall buildings.","pages":[4]}
+{"id":"fit-11","kind":"text","question":"Why does the wind analysis group London with the South East?","answer":"Too few installations with valid load factors in those regions.","pages":[5]}
+{"id":"fit-12","kind":"chart","question":"Which region has the furthest right whisker in the wind box plot, and roughly what percentage does it reach?","answer":"Scotland, about 40%.","pages":[5]}
+{"id":"fit-13","kind":"text","question":"Which technology has a capacity ceiling stated in kilowatts instead of megawatts, and what is the limit?","answer":"Micro combined heat and power, 2 kW.","pages":[6]}
+{"id":"fit-14","kind":"text","question":"How long does support last for micro-CHP compared with solar installations commissioned before August 2012?","answer":"10 years for micro-CHP and 25 years for those solar installations.","pages":[6]}
+{"id":"fit-15","kind":"text","question":"About how many installations were dropped because of extreme load factors, and what share did they represent?","answer":"About 3,400 installations or 0.4%.","pages":[6]}
+{"id":"fit-16","kind":"table","question":"For wind in Table 1, how many installations reported generation and how many retained a valid load factor?","answer":"3,119 reported generation and 2,721 had valid load factors.","pages":[7]}
+{"id":"fit-17","kind":"table","question":"Which two technology rows in Table 1 share the highest retention percentage, and what is it?","answer":"Hydro and anaerobic digestion, both 41%.","pages":[7]}
+{"id":"fit-18","kind":"cross-page","question":"How many anaerobic digestion installations had a valid load factor, and what was their reported median in 2024/25?","answer":"175 installations and a 74.8% median.","pages":[3,7]}
+{"id":"fit-19","kind":"unanswerable","question":"What was the average maintenance cost in pounds per turbine for the Scottish wind sample?","answer":null,"pages":[]}
+{"id":"fit-20","kind":"unanswerable","question":"Which manufacturer supplied the largest number of PV inverters in the 2024/25 sample?","answer":null,"pages":[]}
