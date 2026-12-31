@@ -1,0 +1,612 @@
+{
+  "dev": {
+    "commit": "3c643da8ee31d012d59454a839cabc0685798c68",
+    "utc": "2026-12-31T18:03:15.873333+00:00",
+    "os": "Windows",
+    "python": "3.12.8",
+    "versions": {
+      "pypdf": "7.4.2",
+      "pypdfium2": "5.16.1",
+      "pillow": "13.0.0",
+      "document-intelligence": "0.1.0"
+    },
+    "manifest_sha256": "1c6caf9d23896cfbd1115789ec2882c83781631e137ab32204eb082bdcf6732e",
+    "seed": 42,
+    "methods": [
+      "bm25",
+      "dense",
+      "hybrid",
+      "reranked"
+    ],
+    "top_k": 2,
+    "chunk_chars": 800,
+    "model_digests": {
+      "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+    },
+    "builds": [
+      {
+        "document": "sdes",
+        "mode": "bm25",
+        "ms": 4.1672,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "bm25",
+        "ms": 4.9463,
+        "tokens": 0
+      },
+      {
+        "document": "sdes",
+        "mode": "dense",
+        "ms": 3464.3593,
+        "tokens": 6180
+      },
+      {
+        "document": "irena",
+        "mode": "dense",
+        "ms": 2526.1266,
+        "tokens": 16444
+      },
+      {
+        "document": "sdes",
+        "mode": "hybrid",
+        "ms": 266.3096,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "hybrid",
+        "ms": 247.2672,
+        "tokens": 0
+      },
+      {
+        "document": "sdes",
+        "mode": "reranked",
+        "ms": 246.5931,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "reranked",
+        "ms": 275.183,
+        "tokens": 0
+      }
+    ],
+    "ollama": "0.40.22",
+    "summary": [
+      {
+        "method": "bm25",
+        "split": "development",
+        "query_language": "fr",
+        "answerable": 18,
+        "queries": 20,
+        "complete2": 0.8889,
+        "recall1": 0.75,
+        "recall2": 0.8889,
+        "mrr2": 0.8611,
+        "ndcg2": 0.8684,
+        "p50_ms": 0.2335,
+        "p95_ms": 0.5617
+      },
+      {
+        "method": "bm25",
+        "split": "development",
+        "query_language": "ar",
+        "answerable": 28,
+        "queries": 30,
+        "complete2": 0.8571,
+        "recall1": 0.6429,
+        "recall2": 0.8929,
+        "mrr2": 0.8036,
+        "ndcg2": 0.8087,
+        "p50_ms": 0.44535,
+        "p95_ms": 0.696
+      },
+      {
+        "method": "dense",
+        "split": "development",
+        "query_language": "fr",
+        "answerable": 18,
+        "queries": 20,
+        "complete2": 0.7222,
+        "recall1": 0.5833,
+        "recall2": 0.75,
+        "mrr2": 0.7222,
+        "ndcg2": 0.7153,
+        "p50_ms": 443.05485,
+        "p95_ms": 623.0639
+      },
+      {
+        "method": "dense",
+        "split": "development",
+        "query_language": "ar",
+        "answerable": 28,
+        "queries": 30,
+        "complete2": 0.1429,
+        "recall1": 0.0893,
+        "recall2": 0.1607,
+        "mrr2": 0.1429,
+        "ndcg2": 0.1384,
+        "p50_ms": 446.14275,
+        "p95_ms": 630.2943
+      },
+      {
+        "method": "hybrid",
+        "split": "development",
+        "query_language": "fr",
+        "answerable": 18,
+        "queries": 20,
+        "complete2": 0.8889,
+        "recall1": 0.5833,
+        "recall2": 0.8889,
+        "mrr2": 0.7778,
+        "ndcg2": 0.8069,
+        "p50_ms": 455.0521,
+        "p95_ms": 517.1276
+      },
+      {
+        "method": "hybrid",
+        "split": "development",
+        "query_language": "ar",
+        "answerable": 28,
+        "queries": 30,
+        "complete2": 0.4286,
+        "recall1": 0.4107,
+        "recall2": 0.4464,
+        "mrr2": 0.4464,
+        "ndcg2": 0.4373,
+        "p50_ms": 454.83975,
+        "p95_ms": 579.5544
+      },
+      {
+        "method": "reranked",
+        "split": "development",
+        "query_language": "fr",
+        "answerable": 18,
+        "queries": 20,
+        "complete2": 0.7222,
+        "recall1": 0.6389,
+        "recall2": 0.75,
+        "mrr2": 0.75,
+        "ndcg2": 0.7358,
+        "p50_ms": 479.58910000000003,
+        "p95_ms": 545.6579
+      },
+      {
+        "method": "reranked",
+        "split": "development",
+        "query_language": "ar",
+        "answerable": 28,
+        "queries": 30,
+        "complete2": 0.6786,
+        "recall1": 0.625,
+        "recall2": 0.7143,
+        "mrr2": 0.6964,
+        "ndcg2": 0.6879,
+        "p50_ms": 478.00125,
+        "p95_ms": 576.3448
+      }
+    ],
+    "ingestion_ms": {
+      "sdes": 628.602,
+      "irena": 4184.923
+    }
+  },
+  "test": {
+    "commit": "3c643da8ee31d012d59454a839cabc0685798c68",
+    "utc": "2026-12-31T18:04:37.717174+00:00",
+    "os": "Windows",
+    "python": "3.12.8",
+    "versions": {
+      "pypdf": "7.4.2",
+      "pypdfium2": "5.16.1",
+      "pillow": "13.0.0",
+      "document-intelligence": "0.1.0"
+    },
+    "manifest_sha256": "1c6caf9d23896cfbd1115789ec2882c83781631e137ab32204eb082bdcf6732e",
+    "seed": 42,
+    "methods": [
+      "bm25",
+      "dense",
+      "hybrid",
+      "reranked"
+    ],
+    "top_k": 2,
+    "chunk_chars": 800,
+    "model_digests": {
+      "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+    },
+    "builds": [
+      {
+        "document": "fit",
+        "mode": "bm25",
+        "ms": 3.7096,
+        "tokens": 0
+      },
+      {
+        "document": "uk",
+        "mode": "bm25",
+        "ms": 2.4746,
+        "tokens": 0
+      },
+      {
+        "document": "fit",
+        "mode": "dense",
+        "ms": 1336.0773,
+        "tokens": 3618
+      },
+      {
+        "document": "uk",
+        "mode": "dense",
+        "ms": 1292.1958,
+        "tokens": 3752
+      },
+      {
+        "document": "fit",
+        "mode": "hybrid",
+        "ms": 275.2477,
+        "tokens": 0
+      },
+      {
+        "document": "uk",
+        "mode": "hybrid",
+        "ms": 243.7113,
+        "tokens": 0
+      },
+      {
+        "document": "fit",
+        "mode": "reranked",
+        "ms": 243.4377,
+        "tokens": 0
+      },
+      {
+        "document": "uk",
+        "mode": "reranked",
+        "ms": 295.6258,
+        "tokens": 0
+      }
+    ],
+    "ollama": "0.40.22",
+    "summary": [
+      {
+        "method": "bm25",
+        "split": "held-out",
+        "query_language": "en",
+        "answerable": 36,
+        "queries": 40,
+        "complete2": 0.7778,
+        "recall1": 0.5278,
+        "recall2": 0.8194,
+        "mrr2": 0.7083,
+        "ndcg2": 0.7201,
+        "p50_ms": 0.24425000000000002,
+        "p95_ms": 0.4652
+      },
+      {
+        "method": "dense",
+        "split": "held-out",
+        "query_language": "en",
+        "answerable": 36,
+        "queries": 40,
+        "complete2": 0.7778,
+        "recall1": 0.5139,
+        "recall2": 0.8056,
+        "mrr2": 0.6944,
+        "ndcg2": 0.7093,
+        "p50_ms": 482.9672,
+        "p95_ms": 549.9559
+      },
+      {
+        "method": "hybrid",
+        "split": "held-out",
+        "query_language": "en",
+        "answerable": 36,
+        "queries": 40,
+        "complete2": 0.8056,
+        "recall1": 0.5972,
+        "recall2": 0.8472,
+        "mrr2": 0.7639,
+        "ndcg2": 0.7644,
+        "p50_ms": 467.83335,
+        "p95_ms": 585.4279
+      },
+      {
+        "method": "reranked",
+        "split": "held-out",
+        "query_language": "en",
+        "answerable": 36,
+        "queries": 40,
+        "complete2": 0.6944,
+        "recall1": 0.6806,
+        "recall2": 0.7361,
+        "mrr2": 0.75,
+        "ndcg2": 0.725,
+        "p50_ms": 470.8845,
+        "p95_ms": 540.8539
+      }
+    ],
+    "ingestion_ms": {
+      "fit": 821.6088,
+      "uk": 874.4513
+    }
+  },
+  "coverage": [
+    {
+      "language": "ar",
+      "kind": "chart",
+      "total": 9,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 8
+        },
+        {
+          "method": "dense",
+          "complete": 2
+        },
+        {
+          "method": "hybrid",
+          "complete": 4
+        },
+        {
+          "method": "reranked",
+          "complete": 7
+        }
+      ]
+    },
+    {
+      "language": "ar",
+      "kind": "cross-page",
+      "total": 2,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 0
+        },
+        {
+          "method": "dense",
+          "complete": 0
+        },
+        {
+          "method": "hybrid",
+          "complete": 0
+        },
+        {
+          "method": "reranked",
+          "complete": 0
+        }
+      ]
+    },
+    {
+      "language": "ar",
+      "kind": "table",
+      "total": 4,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 4
+        },
+        {
+          "method": "dense",
+          "complete": 0
+        },
+        {
+          "method": "hybrid",
+          "complete": 4
+        },
+        {
+          "method": "reranked",
+          "complete": 3
+        }
+      ]
+    },
+    {
+      "language": "ar",
+      "kind": "text",
+      "total": 13,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 12
+        },
+        {
+          "method": "dense",
+          "complete": 2
+        },
+        {
+          "method": "hybrid",
+          "complete": 4
+        },
+        {
+          "method": "reranked",
+          "complete": 9
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "kind": "chart",
+      "total": 10,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 8
+        },
+        {
+          "method": "dense",
+          "complete": 6
+        },
+        {
+          "method": "hybrid",
+          "complete": 7
+        },
+        {
+          "method": "reranked",
+          "complete": 6
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "kind": "cross-page",
+      "total": 3,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 0
+        },
+        {
+          "method": "dense",
+          "complete": 1
+        },
+        {
+          "method": "hybrid",
+          "complete": 0
+        },
+        {
+          "method": "reranked",
+          "complete": 0
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "kind": "table",
+      "total": 6,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 5
+        },
+        {
+          "method": "dense",
+          "complete": 5
+        },
+        {
+          "method": "hybrid",
+          "complete": 5
+        },
+        {
+          "method": "reranked",
+          "complete": 5
+        }
+      ]
+    },
+    {
+      "language": "en",
+      "kind": "text",
+      "total": 17,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 15
+        },
+        {
+          "method": "dense",
+          "complete": 16
+        },
+        {
+          "method": "hybrid",
+          "complete": 17
+        },
+        {
+          "method": "reranked",
+          "complete": 14
+        }
+      ]
+    },
+    {
+      "language": "fr",
+      "kind": "chart",
+      "total": 4,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 2
+        },
+        {
+          "method": "dense",
+          "complete": 1
+        },
+        {
+          "method": "hybrid",
+          "complete": 2
+        },
+        {
+          "method": "reranked",
+          "complete": 2
+        }
+      ]
+    },
+    {
+      "language": "fr",
+      "kind": "cross-page",
+      "total": 3,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 3
+        },
+        {
+          "method": "dense",
+          "complete": 2
+        },
+        {
+          "method": "hybrid",
+          "complete": 3
+        },
+        {
+          "method": "reranked",
+          "complete": 2
+        }
+      ]
+    },
+    {
+      "language": "fr",
+      "kind": "diagram",
+      "total": 2,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 2
+        },
+        {
+          "method": "dense",
+          "complete": 1
+        },
+        {
+          "method": "hybrid",
+          "complete": 2
+        },
+        {
+          "method": "reranked",
+          "complete": 0
+        }
+      ]
+    },
+    {
+      "language": "fr",
+      "kind": "text",
+      "total": 9,
+      "results": [
+        {
+          "method": "bm25",
+          "complete": 9
+        },
+        {
+          "method": "dense",
+          "complete": 9
+        },
+        {
+          "method": "hybrid",
+          "complete": 9
+        },
+        {
+          "method": "reranked",
+          "complete": 9
+        }
+      ]
+    }
+  ]
+}
