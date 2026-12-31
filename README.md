@@ -2,7 +2,7 @@
 
 Find the page that supports a claim in a technical PDF. Folio ranks evidence, shows an excerpt or a locally generated answer, and opens each citation alongside the original page.
 
-**Try it on CPU** with keyword search, table lookups, exact excerpts and a page viewer. Optional local models add dense search, hybrid ranking, OCR, visual retrieval and generated answers. The React dashboard compares retrieval methods on two recorded benchmarks.
+**Try it on CPU** with keyword search, table lookups, exact excerpts and a page viewer. Optional local models add dense search, hybrid ranking, OCR, visual retrieval and generated answers. The React dashboard compares three recorded benchmarks, including **100 human-reviewed questions across five real PDFs**.
 
 ![Folio displaying the Burst result and its source table on page two of Atlas](docs/workspace.png)
 
@@ -34,6 +34,10 @@ Choose **Table lookup** and ask “What interval does the default Atlas profile 
 For a containerized CPU demo, run `docker compose up --build --wait` at the root and visit [port 8080](http://127.0.0.1:8080). Use an authorized PDF or generate the examples as above. See [deployment and local models](docs/architecture.md).
 
 ## What the benchmark revealed
+
+On two held-out UK energy reports, hybrid search retrieved all required pages for **29 of 36** answerable questions. BM25 did so for 28, with a median retrieval time of 0.24 ms versus 467.83 ms for hybrid. Hybrid covered every text question but missed part of all three cross-page evidence sets. Open **Experiments → Energy · v3** for the [90-question study and rankings](benchmark/v3/README.md#recorded-results).
+
+### Visual retrieval on synthetic manuals
 
 On one three-page French manual, direct page-image ranking found both pages for a cross-page question and the unlabeled chart. The five other methods missed the chart. Measurements cover **four answerable questions** and **five timed queries** on this held-out document.
 
@@ -67,6 +71,7 @@ flowchart LR
 - [Retrieval, generation, API examples and deployment](docs/architecture.md)
 - [Synthetic corpus and annotation design](benchmark/v1/README.md)
 - [Multilingual hardware benchmark pilot](benchmark/v2/README.md)
+- [Energy report benchmark, sources and failure analysis](benchmark/v3/README.md)
 - [Tests, CI and development](docs/development.md)
 
 This is a local single-user application. It has no authentication and stores PDFs and derived data unencrypted. Use trusted inputs on loopback. Generated readings can be wrong. Check the cited pages.

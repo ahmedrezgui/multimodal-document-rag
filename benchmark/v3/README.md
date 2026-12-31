@@ -24,3 +24,57 @@ The project distributes original annotations and source links. The project licen
 The 39 text, 23 chart, 10 table, two diagram and eight cross-page questions require specific physical pages. Eight more questions have no answer in the assigned report. References include units and relevant time periods. Some figures repeat information found elsewhere. Questions about specific charts or tables require the named exhibit. Cross-page cases require all listed pages.
 
 The two UK reports stay together because they share a publication series. No translation of any question appears in another split. Language, document length, publisher and split are confounded. Use [v2](../v2/README.md) to compare translated questions on the same evidence. Here the target is retrieval within a selected report. Human review covers the questions, expected answers and page references. No independent second annotation or agreement score is available.
+
+## Recorded results
+
+**Hybrid search retrieved complete evidence for 29 of 36 answerable UK questions.** It covered all 17 text questions, seven of ten charts, five of six tables and none of the three cross-page questions. BM25 finished one question behind overall and had the lowest median latency. Two reports from one series give limited evidence about the size or stability of that difference.
+
+| Held-out method | Recall@1 | Recall@2 | MRR@2 | nDCG@2 | Complete@2 | Median ms | p95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| BM25 | .5278 | .8194 | .7083 | .7201 | 28/36 | 0.24 | 0.47 |
+| MiniLM | .5139 | .8056 | .6944 | .7093 | 28/36 | 482.97 | 549.96 |
+| Hybrid rank fusion | .5972 | .8472 | .7639 | .7644 | 29/36 | 467.83 | 585.43 |
+| Hybrid with lexical reranking | .6806 | .7361 | .7500 | .7250 | 25/36 | 470.88 | 540.85 |
+
+[Page metrics](../../src/document_intelligence/metrics.py) give each answerable question equal weight. Recall@2 gives half credit for one of two required pages. **Complete@2** counts a success only when the first two results contain every required page. MRR measures the first relevant rank and nDCG uses binary page relevance. All 40 UK queries contribute to latency, including four unanswerable cases. These text retrieval runs measure page location only. They cannot establish chart comprehension, answer correctness or abstention quality.
+
+| Development method | French Recall@2 | French Complete@2 | Arabic Recall@2 | Arabic Complete@2 |
+| --- | ---: | ---: | ---: | ---: |
+| BM25 | .8889 | 16/18 | .8929 | 24/28 |
+| MiniLM | .7500 | 13/18 | .1607 | 4/28 |
+| Hybrid rank fusion | .8889 | 16/18 | .4464 | 12/28 |
+| Hybrid with lexical reranking | .7500 | 13/18 | .7143 | 19/28 |
+
+![Folio showing Arabic retrieval scores and complete evidence counts by question type](../../docs/energy.png)
+
+### What went wrong
+
+- On `fit-18`, MiniLM ranked pages 7 and 3. Hybrid kept the installation count on page 7 but replaced page 3 with page 6, losing the median load factor. The first hit alone gives both methods perfect reciprocal rank.
+- All four methods missed the wind chart axes on page 4 for `fit-09` and the hydro table on page 9 for `uk-15`. Reranking raised average Recall@1 but reduced the number of complete sets by four relative to fusion.
+- On the Arabic report, BM25 found four of four table pages and MiniLM found zero. Fusion recovered those four, but completed only four of 13 text questions compared with 12 for BM25. Neither cross-page question had complete evidence under any method. Embedded text can contain glyph names in place of chart numerals, including on page 10. These results cannot separate extraction issues, lexical overlap and embedding quality.
+
+### Reproduce
+
+Inspect the [360 rankings](rankings.jsonl) and [dashboard snapshot](../../dashboard/src/energy.json) without downloading PDFs or weights. After [setup](../../README.md#run-locally), run `uv run --locked pytest tests/test_energy_results.py` to recompute the displayed metrics from page IDs and timings.
+
+For a fresh run, save the listed PDFs locally. The CPU baseline needs only the two development reports.
+
+```sh
+uv run --locked python scripts/evaluate.py --split energy-dev --output reports/generated/energy-bm25.json
+```
+
+For the four-method comparison, configure [local inference](../../docs/architecture.md#local-inference) with the recorded MiniLM digest. Use the same fixed settings across splits. Keep future tuning on development data and reserve fresh documents for a new independent test.
+
+```sh
+uv run --locked python scripts/evaluate.py --split energy-dev --text
+uv run --locked python scripts/evaluate.py --split energy-test --text
+uv run --locked python scripts/energy_summary.py
+```
+
+The exporter checks `energy-dev.json` and `energy-test.json` under `reports/generated/` and writes `energy.json` and `energy-rankings.jsonl` there. The dashboard reads the committed snapshot. Rerunning the experiment leaves it unchanged.
+
+### Measurement conditions
+
+Both splits used commit `3c643da`, Windows 11, Python 3.12.8, an i7-11370H, 16 GiB RAM, an RTX 3050 Ti Laptop with 4 GiB VRAM and Ollama 0.40.22. [Ranking methods](../../docs/architecture.md) used 800-character chunks, up to two distinct pages and document-local indexes. Hybrid and reranked runs reused stored vectors. Each query ran once per method after indexing, including query embedding where applicable. Median and nearest-rank p95 exclude ingestion, indexing, browser requests and generation.
+
+Across both splits, Ollama reported 29,994 indexing tokens and 11,139 query tokens. Peak sampled Python parent RSS was 67.36 MiB, excluding workers, the model server and GPU memory. There were no provider charges. The snapshot includes per-document build times, dependency versions, seed and hashes.
