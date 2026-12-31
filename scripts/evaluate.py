@@ -18,12 +18,14 @@ import psutil
 
 from document_intelligence.answers import Extract, LocalGenerator, answer
 from document_intelligence.benchmark import parallel_questions
+from document_intelligence.energy import prepare_energy
 from document_intelligence.local import LocalModels
 from document_intelligence.metrics import page_metrics
 from document_intelligence.registry import Registry
 from document_intelligence.search import MODES, Search
 
 ROOT = Path(__file__).resolve().parents[1]
+ENERGY_SPLITS = {"energy-dev": "development", "energy-test": "held-out"}
 
 
 def elapsed(start: float) -> float:
@@ -52,6 +54,7 @@ def aggregate(rows: list[dict]) -> list[dict]:
                 "query_language": language,
                 "answerable": len(scored),
                 "queries": len(subset),
+                "complete2": round(mean(r["complete2"] for r in scored), 4),
                 **metrics,
                 "p50_ms": median(times),
                 "p95_ms": times[ceil(len(times) * 0.95) - 1],
@@ -60,7 +63,16 @@ def aggregate(rows: list[dict]) -> list[dict]:
     return result
 
 
-def prepare(folder: Path, split: str, hardware_pdf: Path) -> tuple[dict, Path, list[dict]]:
+def prepare(
+    folder: Path, split: str, hardware_pdf: Path, energy_dir: Path
+) -> tuple[dict, Path, list[dict]]:
+    if split in ENERGY_SPLITS:
+        manifest = ROOT / "benchmark/v3/sources.json"
+        try:
+            metadata, questions = prepare_energy(manifest, energy_dir, folder, ENERGY_SPLITS[split])
+        except ValueError as exc:
+            raise SystemExit(str(exc)) from exc
+        return metadata, manifest, questions
     if split == "hardware":
         source = json.loads((ROOT / "benchmark/v2/source.json").read_text(encoding="utf-8"))
         labels = ROOT / "benchmark/v2/questions.jsonl"
@@ -105,16 +117,22 @@ def prepare(folder: Path, split: str, hardware_pdf: Path) -> tuple[dict, Path, l
 
 
 def run(
-    output: Path, methods: tuple[str, ...], folder: Path, split: str, hardware_pdf: Path
+    output: Path,
+    methods: tuple[str, ...],
+    folder: Path,
+    split: str,
+    hardware_pdf: Path,
+    energy_dir: Path,
 ) -> None:
-    metadata, labels, questions = prepare(folder, split, hardware_pdf)
+    metadata, labels, questions = prepare(folder, split, hardware_pdf, energy_dir)
     store = Registry(folder)
     ids = {}
     for src in metadata["documents"]:
         start = perf_counter()
         summary = store.add((folder / src["file"]).read_bytes(), src["file"])
         src["ingestion_ms"] = elapsed(start)
-        assert summary.id == "doc_" + src["sha256"]
+        if summary.id != "doc_" + src["sha256"]:
+            raise ValueError("Document digest mismatch")
         if "pages" in src and summary.pages != src["pages"]:
             raise ValueError("Unexpected physical page count")
         ids[src["key"]] = summary.id
@@ -130,7 +148,9 @@ def run(
             p: version(p) for p in ("pypdf", "pypdfium2", "pillow", "document-intelligence")
         },
         "corpus": metadata,
-        "labels_sha256": sha256(labels.read_bytes()).hexdigest(),
+        ("manifest_sha256" if split in ENERGY_SPLITS else "labels_sha256"): sha256(
+            labels.read_bytes()
+        ).hexdigest(),
         "seed": 42,
         "methods": methods,
         "top_k": 2,
@@ -167,6 +187,7 @@ def run(
                 pages = [h.page for h in hits]
                 row = {
                     "id": q["id"],
+                    "document": src["key"],
                     "split": src["split"],
                     "query_language": q.get("language", src["language"]),
                     "group": q.get("group", q["id"]),
@@ -184,9 +205,10 @@ def run(
                     metrics = page_metrics(pages, gold, 2)
                     row.update(
                         recall1=page_metrics(pages, gold, 1)["recall"],
+                        complete2=gold.issubset(pages[:2]),
                         **{k + "2": v for k, v in metrics.items()},
                     )
-                if split != "hardware" and mode in {"bm25", "visual"}:
+                if metadata["corpus"] in {"v1", "delta-probes"} and mode in {"bm25", "visual"}:
                     start = perf_counter()
                     models = LocalModels() if mode == "visual" else None
                     generator = LocalGenerator(models, store, doc_id) if models else Extract()
@@ -215,11 +237,12 @@ if __name__ == "__main__":
     suites.add_argument("--text", action="store_true", help="Compare BM25 and MiniLM methods only")
     cli.add_argument(
         "--split",
-        choices=["development", "held-out", "all", "probes", "hardware"],
+        choices=["development", "held-out", "all", "probes", "hardware", *ENERGY_SPLITS],
         default="development",
-        help="Default to development. Probes and hardware are separate from v1.",
+        help="Default to v1 development. The 'all' option selects both v1 splits only.",
     )
     cli.add_argument("--hardware-pdf", type=Path, default=ROOT / "data/hardware-v2/uno.pdf")
+    cli.add_argument("--energy-dir", type=Path, default=ROOT / "data/energy-v3")
     cli.add_argument("--output", type=Path)
     args = cli.parse_args()
     destination = args.output or ROOT / "reports/generated" / f"{args.split}.json"
@@ -229,4 +252,4 @@ if __name__ == "__main__":
     elif args.full:
         methods = MODES
     with TemporaryDirectory() as temp:
-        run(destination, methods, Path(temp), args.split, args.hardware_pdf)
+        run(destination, methods, Path(temp), args.split, args.hardware_pdf, args.energy_dir)

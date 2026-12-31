@@ -66,4 +66,31 @@ def test_offline_evaluation(tmp_path: Path) -> None:
     for row in report["rows"]:
         if not row["gold"]:
             assert "recall1" not in row
+            assert "complete2" not in row
+        else:
+            assert row["complete2"] == (row["recall2"] == 1)
         assert set(row["cited"]) <= set(row["pages"])
+
+
+@pytest.mark.parametrize(
+    ("split", "missing"), [("energy-dev", "sdes.pdf"), ("energy-test", "fit.pdf")]
+)
+def test_missing_energy_input_is_explicit(tmp_path: Path, split: str, missing: str) -> None:
+    output = tmp_path / "run.json"
+    proc = subprocess.run(
+        [
+            sys.executable,
+            "scripts/evaluate.py",
+            "--split",
+            split,
+            "--energy-dir",
+            str(tmp_path),
+            "--output",
+            str(output),
+        ],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode != 0 and missing in proc.stderr
+    assert not output.exists()
