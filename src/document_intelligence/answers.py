@@ -119,8 +119,8 @@ class LocalGenerator:
             "Do not put URLs, page numbers or references in the answer. List only the "
             "1-based source numbers that support it in sources. If insufficient, use empty "
             "answer and sources. OCR is fallible. Inspect attached images directly. "
-            'Example: {"answer":"12 cm","sources":[1],"status":"supported"}. '
-            'When missing: {"answer":"","sources":[],"status":"insufficient"}.',
+            "Include all sources needed to connect a label to a value. "
+            "Use only words, values and units justified by those sources.",
             json.dumps({"question": question, "evidence": sources}, ensure_ascii=False),
             Draft,
             images,

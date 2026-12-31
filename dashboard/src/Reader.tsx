@@ -52,6 +52,8 @@ function Findings({ result, page, navigate }: {
             Cite · Page {hit.page}
           </button>
         })}
+        {answer.citations.some(id => evidence.some(hit => hit.id === id && hit.source !== 'text')) &&
+          <p className="mt-3 text-xs text-muted">Model interpretation. Check the original image before relying on this answer.</p>}
       </section>}
       <h2 className="font-semibold">Ranked evidence · {evidence.length}</h2>
       {!evidence.length && <p className="text-muted">No matching pages in this PDF.</p>}
