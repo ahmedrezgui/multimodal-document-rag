@@ -1,0 +1,139 @@
+{
+  "commit": "7442556d0c9a3e9979531803b097984e5895f3b9",
+  "utc": "2026-12-31T10:54:00.121931+00:00",
+  "ollama": "0.40.22",
+  "model_digests": {
+    "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+    "qwen3-vl:2b-instruct": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e"
+  },
+  "seed": 42,
+  "top_k": 2,
+  "corpus": "v1",
+  "method": "visual",
+  "review": "Human review of an exploratory follow-up",
+  "rows": [
+    {
+      "id": "a1",
+      "pages": [
+        1
+      ],
+      "answer": ".atl",
+      "status": "supported",
+      "cited": [
+        1
+      ],
+      "generation_tokens": 1319,
+      "judgment": "correct"
+    },
+    {
+      "id": "a2",
+      "pages": [
+        2
+      ],
+      "answer": "40 ms",
+      "status": "supported",
+      "cited": [
+        2
+      ],
+      "generation_tokens": 1319,
+      "judgment": "correct"
+    },
+    {
+      "id": "a3",
+      "pages": [
+        2
+      ],
+      "answer": "240 ms",
+      "status": "supported",
+      "cited": [
+        2
+      ],
+      "generation_tokens": 1323,
+      "judgment": "partial"
+    },
+    {
+      "id": "a4",
+      "pages": [
+        3
+      ],
+      "answer": "2",
+      "status": "supported",
+      "cited": [
+        3
+      ],
+      "generation_tokens": 1302,
+      "judgment": "correct"
+    },
+    {
+      "id": "a5",
+      "pages": [],
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "generation_tokens": 0,
+      "judgment": "appropriate abstention"
+    },
+    {
+      "id": "o1",
+      "pages": [
+        1
+      ],
+      "answer": ".orn",
+      "status": "supported",
+      "cited": [
+        1
+      ],
+      "generation_tokens": 1331,
+      "judgment": "correct"
+    },
+    {
+      "id": "o2",
+      "pages": [
+        2
+      ],
+      "answer": "150 ms",
+      "status": "supported",
+      "cited": [
+        2
+      ],
+      "generation_tokens": 1330,
+      "judgment": "correct"
+    },
+    {
+      "id": "o3",
+      "pages": [
+        1,
+        2
+      ],
+      "answer": "720 ms",
+      "status": "supported",
+      "cited": [
+        2
+      ],
+      "generation_tokens": 2462,
+      "judgment": "partial"
+    },
+    {
+      "id": "o4",
+      "pages": [
+        3
+      ],
+      "answer": "12 cm",
+      "status": "supported",
+      "cited": [
+        3
+      ],
+      "generation_tokens": 1304,
+      "judgment": "incorrect"
+    },
+    {
+      "id": "o5",
+      "pages": [],
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "generation_tokens": 0,
+      "judgment": "appropriate abstention"
+    }
+  ]
+}

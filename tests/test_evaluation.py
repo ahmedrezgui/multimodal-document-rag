@@ -6,6 +6,20 @@ from pathlib import Path
 import pytest
 
 
+def test_human_review_separates_evidence_overlap_from_correctness() -> None:
+    stats = json.loads(subprocess.check_output([sys.executable, "scripts/score_audit.py"]))
+    assert stats["judgments"] == {
+        "correct": 5,
+        "partial": 2,
+        "incorrect": 1,
+        "appropriate abstention": 2,
+    }
+    assert stats["page_precision"] == 1
+    assert stats["micro_coverage"] == 0.8
+    assert stats["macro_coverage"] == 0.875
+    assert stats["complete_page_sets"] == 6
+
+
 @pytest.mark.parametrize(
     ("args", "keys", "count"),
     [([], {"atlas"}, 5), (["--split", "probes"], {"delta"}, 2)],
