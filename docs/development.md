@@ -18,7 +18,7 @@ sequenceDiagram
 
 The [FastAPI factory](../src/document_intelligence/api.py) reads [settings](../src/document_intelligence/config.py) once per application instance. The installed Python package supplies the version. A successful check confirms the API process responded at that moment. It says nothing about the readiness of a parser, model or index.
 
-The browser calls a relative URL. [Vite](../dashboard/vite.config.ts) proxies the request during development and preview, so FastAPI needs no cross-origin allowlist. A static deployment would need its own same-origin route for `/api`. The Vite preview server is for local verification.
+The browser calls a relative URL. [Vite](../dashboard/vite.config.ts) proxies requests during development and preview. [Nginx](../dashboard/nginx.conf) handles the same route in Compose. FastAPI needs no cross-origin allowlist.
 
 The [TypeScript client](../dashboard/src/api/health.ts) validates incoming JSON because TypeScript types disappear at runtime. Each check has a five-second deadline. The [connection panel](../dashboard/src/Connection.tsx) cancels outstanding work on unmount and clears stale details on retry. It checks on workspace entry and on request. The timestamp uses the browser clock.
 
@@ -67,9 +67,9 @@ The browser installation is needed only once per browser version. On Linux, add 
 
 | Layer | Evidence |
 | --- | --- |
-| [pytest](../tests/) | Configuration, API contracts, upload limits, provenance, parser failures, CLI and registry lifecycle |
+| [pytest](../tests/) | API contracts, upload limits, provenance, parser failures, CLI, deletion, retrieval, local doubles, answer checks and evaluation |
 | [Vitest and React Testing Library](../dashboard/src/Library.test.tsx) | Library validation, upload states, errors and [connection recovery](../dashboard/src/Connection.test.tsx) |
-| [Playwright](../dashboard/e2e/workspace.spec.ts) | Live API metadata, retry, mobile navigation, real PDF import, reload and deduplication |
+| [Playwright](../dashboard/e2e/workspace.spec.ts) | Live API, retry, mobile navigation, import, reload, deduplication, citation navigation, abstention, deletion and split selection |
 
 The Chromium run writes desktop and mobile captures to `dashboard/test-results/`. The README uses the desktop capture from a successful local run.
 
@@ -77,7 +77,7 @@ The Chromium run writes desktop and mobile captures to `dashboard/test-results/`
 
 ## Data and access
 
-Use loopback addresses for this single-user demo. There is no authentication or external AI provider. The [local registry](ingestion.md) stores originals and extracted text. Browser tests use a separate registry under the test output directory. The startup event contains status, version and environment. The documented command disables Uvicorn access logs. Browser assets are served locally. Dependency installation and browser setup require access to package registries and download hosts.
+Use loopback addresses for this single-user demo. There is no authentication. [Local inference](architecture.md#local-inference) is optional. The [local registry](ingestion.md) stores originals, extracted text and derived features. Browser tests use a separate registry under the test output directory. The startup event contains status, version and environment. The documented command disables Uvicorn access logs. Browser assets are served locally. Dependency installation and browser setup require access to package registries and download hosts.
 
 The Python lockfile is [uv.lock](../uv.lock). The dashboard uses [package-lock.json](../dashboard/package-lock.json). When changing frontend dependencies, review the [bundled notices](../dashboard/public/third-party-notices.txt), including the Inter font and Lucide icons.
 
