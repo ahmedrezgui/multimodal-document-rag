@@ -1,0 +1,443 @@
+{
+  "commit": "6f334d8686a3be4d52bdeb66b0a0de728cb1196e",
+  "utc": "2026-12-31T11:04:26.690016+00:00",
+  "os": "Windows",
+  "python": "3.12.8",
+  "versions": {
+    "pypdf": "7.4.2",
+    "pypdfium2": "5.16.1",
+    "pillow": "13.0.0",
+    "document-intelligence": "0.1.0"
+  },
+  "corpus": {
+    "corpus": "delta-probes",
+    "documents": [
+      {
+        "key": "delta",
+        "file": "delta-smoke.pdf",
+        "split": "probes",
+        "language": "en",
+        "sha256": "08eeffba616ea9f9bea1485f017afa3cccf44d67b3fc7a5c1738a3ff0b703c1a",
+        "ingestion_ms": 450.2928
+      }
+    ]
+  },
+  "labels_sha256": "da3f859e9bed0da99019c99717eafc8117ae6c5ca3ef48c83f31ed26427ffe15",
+  "seed": 42,
+  "top_k": 2,
+  "chunk_chars": 800,
+  "model_digests": {
+    "qwen3-vl:2b-instruct": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e"
+  },
+  "builds": [
+    {
+      "document": "delta",
+      "mode": "bm25",
+      "ms": 2.7673,
+      "tokens": 0
+    },
+    {
+      "document": "delta",
+      "mode": "dense",
+      "ms": 1.5577,
+      "tokens": 0
+    },
+    {
+      "document": "delta",
+      "mode": "hybrid",
+      "ms": 1.6276,
+      "tokens": 0
+    },
+    {
+      "document": "delta",
+      "mode": "reranked",
+      "ms": 2.9604,
+      "tokens": 0
+    },
+    {
+      "document": "delta",
+      "mode": "ocr",
+      "ms": 12001.326,
+      "tokens": 2366
+    },
+    {
+      "document": "delta",
+      "mode": "visual",
+      "ms": 2.5632,
+      "tokens": 0
+    },
+    {
+      "document": "delta",
+      "mode": "multimodal",
+      "ms": 1.9556,
+      "tokens": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "d1",
+      "split": "probes",
+      "kind": "scan",
+      "method": "bm25",
+      "pages": [],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.1102,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "RIVER",
+      "generation_ms": 0.0151,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53354496
+    },
+    {
+      "id": "d2",
+      "split": "probes",
+      "kind": "diagram",
+      "method": "bm25",
+      "pages": [],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.0511,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Buffer",
+      "generation_ms": 0.0254,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53366784
+    },
+    {
+      "id": "d1",
+      "split": "probes",
+      "kind": "scan",
+      "method": "dense",
+      "pages": [],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.0042,
+      "retrieval_tokens": 0,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 53387264
+    },
+    {
+      "id": "d2",
+      "split": "probes",
+      "kind": "diagram",
+      "method": "dense",
+      "pages": [],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.0085,
+      "retrieval_tokens": 0,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 53395456
+    },
+    {
+      "id": "d1",
+      "split": "probes",
+      "kind": "scan",
+      "method": "hybrid",
+      "pages": [],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.0057,
+      "retrieval_tokens": 0,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 53395456
+    },
+    {
+      "id": "d2",
+      "split": "probes",
+      "kind": "diagram",
+      "method": "hybrid",
+      "pages": [],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.01,
+      "retrieval_tokens": 0,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 53403648
+    },
+    {
+      "id": "d1",
+      "split": "probes",
+      "kind": "scan",
+      "method": "reranked",
+      "pages": [],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.0038,
+      "retrieval_tokens": 0,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 53415936
+    },
+    {
+      "id": "d2",
+      "split": "probes",
+      "kind": "diagram",
+      "method": "reranked",
+      "pages": [],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.0079,
+      "retrieval_tokens": 0,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 53428224
+    },
+    {
+      "id": "d1",
+      "split": "probes",
+      "kind": "scan",
+      "method": "ocr",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.1185,
+      "retrieval_tokens": 0,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 55115776
+    },
+    {
+      "id": "d2",
+      "split": "probes",
+      "kind": "diagram",
+      "method": "ocr",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.0825,
+      "retrieval_tokens": 0,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 54308864
+    },
+    {
+      "id": "d1",
+      "split": "probes",
+      "kind": "scan",
+      "method": "visual",
+      "pages": [
+        1
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 4739.5214,
+      "retrieval_tokens": 2343,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "RIVER",
+      "status": "supported",
+      "cited": [
+        1
+      ],
+      "reference": "RIVER",
+      "generation_ms": 2619.9361,
+      "generation_tokens": 1298,
+      "parent_rss_bytes": 57200640
+    },
+    {
+      "id": "d2",
+      "split": "probes",
+      "kind": "diagram",
+      "method": "visual",
+      "pages": [
+        2
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 1783.1654,
+      "retrieval_tokens": 2349,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "Buffer",
+      "status": "supported",
+      "cited": [
+        2
+      ],
+      "reference": "Buffer",
+      "generation_ms": 2619.7721,
+      "generation_tokens": 1302,
+      "parent_rss_bytes": 57098240
+    },
+    {
+      "id": "d1",
+      "split": "probes",
+      "kind": "scan",
+      "method": "multimodal",
+      "pages": [
+        1
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 1455.8055,
+      "retrieval_tokens": 2343,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 56942592
+    },
+    {
+      "id": "d2",
+      "split": "probes",
+      "kind": "diagram",
+      "method": "multimodal",
+      "pages": [
+        2
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 1677.3611,
+      "retrieval_tokens": 2349,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 57344000
+    }
+  ],
+  "ollama": "0.40.22",
+  "summary": [
+    {
+      "method": "bm25",
+      "split": "probes",
+      "answerable": 2,
+      "queries": 2,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "p50_ms": 0.08065,
+      "p95_ms": 0.1102
+    },
+    {
+      "method": "dense",
+      "split": "probes",
+      "answerable": 2,
+      "queries": 2,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "p50_ms": 0.00635,
+      "p95_ms": 0.0085
+    },
+    {
+      "method": "hybrid",
+      "split": "probes",
+      "answerable": 2,
+      "queries": 2,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "p50_ms": 0.00785,
+      "p95_ms": 0.01
+    },
+    {
+      "method": "reranked",
+      "split": "probes",
+      "answerable": 2,
+      "queries": 2,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "p50_ms": 0.00585,
+      "p95_ms": 0.0079
+    },
+    {
+      "method": "ocr",
+      "split": "probes",
+      "answerable": 2,
+      "queries": 2,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "p50_ms": 0.1005,
+      "p95_ms": 0.1185
+    },
+    {
+      "method": "visual",
+      "split": "probes",
+      "answerable": 2,
+      "queries": 2,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "p50_ms": 3261.3433999999997,
+      "p95_ms": 4739.5214
+    },
+    {
+      "method": "multimodal",
+      "split": "probes",
+      "answerable": 2,
+      "queries": 2,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "p50_ms": 1566.5833,
+      "p95_ms": 1677.3611
+    }
+  ]
+}
