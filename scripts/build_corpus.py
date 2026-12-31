@@ -44,7 +44,7 @@ def render(record: dict, path: Path) -> None:
 
 
 def visual_fixture(path: Path) -> None:
-    """Separate unscored raster text and diagram checks outside frozen v1."""
+    """Separate raster text and diagram probes outside frozen v1."""
     pdf = Canvas(str(path), pagesize=(600, 400), invariant=1)
     for diagram in (False, True):
         image = Image.new("RGB", (900, 600), "white")

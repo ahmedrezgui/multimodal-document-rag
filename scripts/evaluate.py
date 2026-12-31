@@ -1,4 +1,4 @@
-"""Evaluate frozen synthetic v1 only. No arbitrary registry or external provider access."""
+"""Evaluate a synthetic split in temporary storage, optionally using local models."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import platform
 import subprocess
 import sys
 from datetime import UTC, datetime
+from hashlib import sha256
 from importlib.metadata import version
 from math import ceil
 from pathlib import Path
@@ -31,7 +32,7 @@ def elapsed(start: float) -> float:
 def aggregate(rows: list[dict]) -> list[dict]:
     result = []
     for method in dict.fromkeys(r["method"] for r in rows):
-        for split in ("development", "held-out"):
+        for split in ("development", "held-out", "probes"):
             subset = [r for r in rows if r["method"] == method and r["split"] == split]
             scored = [r for r in subset if r["gold"]]
             if not scored:
@@ -55,15 +56,30 @@ def aggregate(rows: list[dict]) -> list[dict]:
     return result
 
 
-def run(output: Path, full: bool, folder: Path) -> None:
-    questions = [
-        json.loads(s)
-        for s in (ROOT / "benchmark/v1/questions.jsonl").read_text(encoding="utf-8").splitlines()
-    ]
+def run(output: Path, full: bool, folder: Path, split: str) -> None:
     subprocess.run(
         [sys.executable, str(ROOT / "scripts/build_corpus.py"), "--output", str(folder)], check=True
     )
     metadata = json.loads((folder / "manifest.json").read_text())
+    labels = ROOT / "benchmark/v1/questions.jsonl"
+    if split == "probes":
+        labels = ROOT / "benchmark/probes.jsonl"
+        path = folder / "delta-smoke.pdf"
+        metadata = {
+            "corpus": "delta-probes",
+            "documents": [
+                {
+                    "key": "delta",
+                    "file": path.name,
+                    "split": split,
+                    "language": "en",
+                    "sha256": sha256(path.read_bytes()).hexdigest(),
+                }
+            ],
+        }
+    elif split != "all":
+        metadata["documents"] = [d for d in metadata["documents"] if d["split"] == split]
+    questions = [json.loads(s) for s in labels.read_text(encoding="utf-8").splitlines()]
     store = Registry(folder)
     ids = {}
     for src in metadata["documents"]:
@@ -84,6 +100,7 @@ def run(output: Path, full: bool, folder: Path) -> None:
             p: version(p) for p in ("pypdf", "pypdfium2", "pillow", "document-intelligence")
         },
         "corpus": metadata,
+        "labels_sha256": sha256(labels.read_bytes()).hexdigest(),
         "seed": 42,
         "top_k": 2,
         "chunk_chars": 800,
@@ -161,7 +178,14 @@ def run(output: Path, full: bool, folder: Path) -> None:
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--full", action="store_true", help="Use locally installed Ollama models")
-    cli.add_argument("--output", type=Path, default=ROOT / "reports/generated/evaluation.json")
+    cli.add_argument(
+        "--split",
+        choices=["development", "held-out", "all", "probes"],
+        default="development",
+        help="Default to development. Probes are outside v1.",
+    )
+    cli.add_argument("--output", type=Path)
     args = cli.parse_args()
+    destination = args.output or ROOT / "reports/generated" / f"{args.split}.json"
     with TemporaryDirectory() as temp:
-        run(args.output, args.full, Path(temp))
+        run(destination, args.full, Path(temp), args.split)
