@@ -4,10 +4,12 @@ import sys
 from collections import Counter
 from hashlib import sha256
 from pathlib import Path
+from statistics import mean, median
 
 import pytest
 
 from document_intelligence.benchmark import parallel_questions
+from document_intelligence.metrics import page_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -76,3 +78,30 @@ def test_revision_check_precedes_parsing(tmp_path: Path) -> None:
     assert proc.returncode != 0
     assert "Unexpected hardware PDF revision" in proc.stderr
     assert not report.exists()
+
+
+def test_hardware_dashboard_matches_recorded_rankings() -> None:
+    data = json.loads((ROOT / "dashboard/src/hardware.json").read_text(encoding="utf-8"))
+    raw = (ROOT / "benchmark/v2/rankings.jsonl").read_text(encoding="utf-8")
+    rows = [json.loads(line) for line in raw.splitlines()]
+    assert data["corpus"]["review"] == "human-reviewed"
+    assert (
+        data["labels_sha256"]
+        == sha256((ROOT / "benchmark/v2/questions.jsonl").read_bytes()).hexdigest()
+    )
+    gold = {g["id"]: set(g["pages"]) for g in groups()}
+    combinations = {(method, lang) for method in data["methods"] for lang in ["ar", "en", "fr"]}
+    assert len(data["summary"]) == len(combinations) == 12
+    for summary in data["summary"]:
+        pair = summary["method"], summary["query_language"]
+        combinations.remove(pair)
+        sample = [x for x in rows if (x["method"], x["query_language"]) == pair]
+        assert {x["group"] for x in sample} == gold.keys()
+        assert len(sample) == summary["queries"] == 10
+        times = [x["retrieval_ms"] for x in sample]
+        assert median(times) == summary["p50_ms"] and max(times) == summary["p95_ms"]
+        scored = [x for x in sample if gold[x["group"]]]
+        assert len(scored) == summary["answerable"] == 8
+        for metric, k in [("recall", 1), ("recall", 2), ("mrr", 2), ("ndcg", 2)]:
+            values = [page_metrics(x["pages"], gold[x["group"]], k)[metric] for x in scored]
+            assert round(mean(values), 4) == summary[f"{metric}{k}"]

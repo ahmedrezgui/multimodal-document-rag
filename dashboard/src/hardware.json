@@ -1,0 +1,233 @@
+{
+  "commit": "f15ef892128476ce3e9aebd56b67a448e74e97ed",
+  "utc": "2026-12-31T11:26:33.946021+00:00",
+  "os": "Windows",
+  "python": "3.12.8",
+  "versions": {
+    "pypdf": "7.4.2",
+    "pypdfium2": "5.16.1",
+    "pillow": "13.0.0",
+    "document-intelligence": "0.1.0"
+  },
+  "corpus": {
+    "corpus": "hardware-v2",
+    "review": "human-reviewed",
+    "documents": [
+      {
+        "key": "uno",
+        "title": "Arduino UNO R3 Board, Full Pinout (A000066)",
+        "publisher": "Arduino",
+        "revision": "2022-10-06",
+        "url": "https://docs.arduino.cc/static/c57a658e0f7afad334f6f73e82dfd83d/A000066-full-pinout.pdf",
+        "license": "CC-BY-SA-4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "sha256": "088b4d7d776abf443cb050c31875221aa5fc7f0533470b33e035c249cf240007",
+        "bytes": 345772,
+        "pages": 5,
+        "reviewed_labels_sha256": "cfea1bb1e6a4d476702b0b7d722ee5da34f6562809f1fe158c853f4506774b12",
+        "language": "en",
+        "split": "development",
+        "file": "uno.pdf",
+        "ingestion_ms": 932.0601
+      }
+    ]
+  },
+  "labels_sha256": "cfea1bb1e6a4d476702b0b7d722ee5da34f6562809f1fe158c853f4506774b12",
+  "seed": 42,
+  "methods": [
+    "bm25",
+    "dense",
+    "hybrid",
+    "reranked"
+  ],
+  "top_k": 2,
+  "chunk_chars": 800,
+  "model_digests": {
+    "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef"
+  },
+  "builds": [
+    {
+      "document": "uno",
+      "mode": "bm25",
+      "ms": 3.835,
+      "tokens": 0
+    },
+    {
+      "document": "uno",
+      "mode": "dense",
+      "ms": 3467.4352,
+      "tokens": 1590
+    },
+    {
+      "document": "uno",
+      "mode": "hybrid",
+      "ms": 301.3447,
+      "tokens": 0
+    },
+    {
+      "document": "uno",
+      "mode": "reranked",
+      "ms": 359.8546,
+      "tokens": 0
+    }
+  ],
+  "ollama": "0.40.22",
+  "summary": [
+    {
+      "method": "bm25",
+      "split": "development",
+      "query_language": "en",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.375,
+      "recall2": 0.5,
+      "mrr2": 0.4375,
+      "ndcg2": 0.4539,
+      "p50_ms": 0.21710000000000002,
+      "p95_ms": 0.3137
+    },
+    {
+      "method": "bm25",
+      "split": "development",
+      "query_language": "fr",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.5,
+      "recall2": 0.6875,
+      "mrr2": 0.625,
+      "ndcg2": 0.6272,
+      "p50_ms": 0.1819,
+      "p95_ms": 0.2839
+    },
+    {
+      "method": "bm25",
+      "split": "development",
+      "query_language": "ar",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.4375,
+      "recall2": 0.6875,
+      "mrr2": 0.625,
+      "ndcg2": 0.6094,
+      "p50_ms": 0.16510000000000002,
+      "p95_ms": 0.6629
+    },
+    {
+      "method": "dense",
+      "split": "development",
+      "query_language": "en",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.375,
+      "recall2": 0.75,
+      "mrr2": 0.5625,
+      "ndcg2": 0.6116,
+      "p50_ms": 630.6371,
+      "p95_ms": 744.9552
+    },
+    {
+      "method": "dense",
+      "split": "development",
+      "query_language": "fr",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.25,
+      "recall2": 0.6875,
+      "mrr2": 0.5,
+      "ndcg2": 0.535,
+      "p50_ms": 622.83475,
+      "p95_ms": 686.5697
+    },
+    {
+      "method": "dense",
+      "split": "development",
+      "query_language": "ar",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.25,
+      "recall2": 0.6875,
+      "mrr2": 0.5,
+      "ndcg2": 0.535,
+      "p50_ms": 618.23705,
+      "p95_ms": 729.9232
+    },
+    {
+      "method": "hybrid",
+      "split": "development",
+      "query_language": "en",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.375,
+      "recall2": 0.625,
+      "mrr2": 0.5,
+      "ndcg2": 0.5327,
+      "p50_ms": 604.9694,
+      "p95_ms": 939.397
+    },
+    {
+      "method": "hybrid",
+      "split": "development",
+      "query_language": "fr",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.5,
+      "recall2": 0.8125,
+      "mrr2": 0.6875,
+      "ndcg2": 0.7061,
+      "p50_ms": 612.24215,
+      "p95_ms": 711.3381
+    },
+    {
+      "method": "hybrid",
+      "split": "development",
+      "query_language": "ar",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.5625,
+      "recall2": 0.8125,
+      "mrr2": 0.75,
+      "ndcg2": 0.7344,
+      "p50_ms": 577.9574500000001,
+      "p95_ms": 743.0545
+    },
+    {
+      "method": "reranked",
+      "split": "development",
+      "query_language": "en",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.5,
+      "recall2": 0.625,
+      "mrr2": 0.5625,
+      "ndcg2": 0.5789,
+      "p50_ms": 610.1147000000001,
+      "p95_ms": 748.258
+    },
+    {
+      "method": "reranked",
+      "split": "development",
+      "query_language": "fr",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.5,
+      "recall2": 0.8125,
+      "mrr2": 0.6875,
+      "ndcg2": 0.7061,
+      "p50_ms": 603.63205,
+      "p95_ms": 794.4011
+    },
+    {
+      "method": "reranked",
+      "split": "development",
+      "query_language": "ar",
+      "answerable": 8,
+      "queries": 10,
+      "recall1": 0.5625,
+      "recall2": 0.8125,
+      "mrr2": 0.75,
+      "ndcg2": 0.7344,
+      "p50_ms": 568.57035,
+      "p95_ms": 846.5845
+    }
+  ]
+}

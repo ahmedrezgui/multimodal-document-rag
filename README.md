@@ -2,7 +2,7 @@
 
 Find the page that supports a claim in a technical PDF. Folio ranks evidence, shows an excerpt or a locally generated answer, and opens each citation alongside the original page.
 
-**Try it on CPU** with keyword search, exact excerpts and a page viewer. Optional local models add dense search, hybrid ranking, OCR, visual retrieval and generated answers. The React dashboard also compares six recorded experiments.
+**Try it on CPU** with keyword search, table lookups, exact excerpts and a page viewer. Optional local models add dense search, hybrid ranking, OCR, visual retrieval and generated answers. The React dashboard compares retrieval methods on two recorded benchmarks.
 
 ![Folio displaying the Burst result and its source table on page two of Atlas](docs/workspace.png)
 
@@ -29,6 +29,8 @@ npm run dev
 
 Open [Folio](http://127.0.0.1:5173), import `data/synthetic-v1/atlas.pdf` and choose **Open PDF**. Search for **Burst** and follow **Cite · Page 2**. The table header supplies the units. Page 3 demonstrates why keyword search alone can miss an image-only chart.
 
+Choose **Table lookup** and ask “What interval does the default Atlas profile use?” The reader shows **Drift · 240 ms**. Follow the two citations to check the profile on page 1 and the measurement on page 2.
+
 For a containerized CPU demo, run `docker compose up --build --wait` at the root and visit [port 8080](http://127.0.0.1:8080). Use an authorized PDF or generate the examples as above. See [deployment and local models](docs/architecture.md).
 
 ## What the benchmark revealed
@@ -42,6 +44,8 @@ On one three-page French manual, direct page-image ranking found both pages for 
 | Direct page images | 1.00 | 3,857.03 ms |
 
 Even a relevant citation can accompany a wrong answer. In a separate human-reviewed follow-up across both manuals, five of eight answerable questions received fully correct answers. [See the complete results, recorded failures and reproduction steps](docs/evaluation.md).
+
+The [hardware pilot](benchmark/v2/README.md#recorded-text-comparison) tests ten human-reviewed questions in English, French and Arabic against a real Arduino pinout. Switch the dashboard benchmark to **Hardware · v2** to compare four methods by query language.
 
 ## Architecture
 
