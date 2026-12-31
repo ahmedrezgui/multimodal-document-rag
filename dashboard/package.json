@@ -1,6 +1,7 @@
 {
   "name": "document-workspace",
   "private": true,
+  "license": "Apache-2.0",
   "type": "module",
   "engines": {
     "node": ">=22.18 <23 || >=24"
@@ -8,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "npm run typecheck && vite build",
+    "postbuild": "node -e \"require('node:fs').copyFileSync('../LICENSE', 'dist/LICENSE.txt')\"",
     "preview": "vite preview",
     "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",

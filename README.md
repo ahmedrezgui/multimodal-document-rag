@@ -68,4 +68,4 @@ This is a local single-user application. It has no authentication and stores PDF
 
 ## Licensing
 
-No project license has been granted. See [dashboard notices](dashboard/public/third-party-notices.txt) and the [parser and model references](docs/architecture.md#dependencies). Model weights and PDFs are excluded from this repository.
+Folio is licensed under the [Apache License, Version 2.0](LICENSE). Third-party software, fonts, models and source documents retain their respective licenses. See [dashboard notices](dashboard/public/third-party-notices.txt) and [parser and model references](docs/architecture.md#dependencies). Model weights and PDFs are excluded from this repository.

@@ -5,7 +5,7 @@ ENV UV_PYTHON_DOWNLOADS=never PYTHONDONTWRITEBYTECODE=1 \
 RUN python -m pip install --no-cache-dir uv==0.14.0 \
     && useradd -r -u 10001 -m folio \
     && install -d -m 0700 -o folio /var/lib/folio
-COPY pyproject.toml uv.lock README.md ./
+COPY pyproject.toml uv.lock README.md LICENSE ./
 RUN uv sync --locked --no-dev --no-install-project --no-cache
 COPY src ./src
 RUN uv sync --locked --no-dev --no-editable --no-cache
