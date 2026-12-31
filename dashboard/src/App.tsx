@@ -4,6 +4,8 @@ import {
 } from 'lucide-react'
 import { Library } from './Library'
 import { Connection } from './Connection'
+import { Reader } from './Reader'
+import type { DocumentSummary } from './api/documents'
 
 function Header({ guide }: { guide: boolean }) {
   const [dark, setDark] = useState(false)
@@ -46,9 +48,13 @@ function Header({ guide }: { guide: boolean }) {
 }
 
 function Workspace() {
+  const [doc, setDoc] = useState<DocumentSummary>()
+  if (doc) return <Reader doc={doc} close={() => setDoc(undefined)} />
   return (
+    <>
+    <h1 className="mb-7 text-3xl font-semibold tracking-tight">Document workspace</h1>
     <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
-      <Library />
+      <Library open={setDoc} />
       <aside className="flex flex-col gap-5">
         <Connection />
         <section className="flex gap-3 rounded-2xl border border-brand/15 bg-tint p-6">
@@ -56,12 +62,13 @@ function Workspace() {
           <div>
             <h2 className="font-semibold">Local workspace</h2>
             <p className="mt-1.5 text-sm/6 text-muted">
-              PDFs and extracted text stay in your local registry. No document data goes to an AI service.
+              PDFs and text stay on this machine. Optional model features use local Ollama.
             </p>
           </div>
         </section>
       </aside>
     </div>
+    </>
   )
 }
 
@@ -71,7 +78,9 @@ function Guide() {
       <h2 className="text-lg font-semibold text-ink">What can I do here?</h2>
       <p>
         Import an unencrypted technical PDF up to 8 MiB and 100 pages. Folio saves the PDF
-        and extracts embedded text locally. Search and question answering are unavailable.
+        and extracts embedded text locally. Open a PDF to search. Select an evidence card
+        or citation to inspect the original page. Exact excerpts require every content word
+        on one line. Optional local models support semantic retrieval and generated answers.
       </p>
       <p>
         Expand a document to see page warnings and its ID. Image-only pages need visual review.
@@ -113,10 +122,8 @@ export function App() {
     <div className="min-h-dvh bg-canvas text-ink">
       <Header guide={guide} />
       <main className="shell py-8 sm:py-12">
-        <h1 className="mb-7 text-3xl font-semibold tracking-tight sm:text-[2rem]">
-          {guide ? 'Workspace guide' : 'Document workspace'}
-        </h1>
-        {guide ? <Guide /> : <Workspace />}
+        {guide ? <><h1 className="mb-7 text-3xl font-semibold tracking-tight">Workspace guide</h1>
+          <Guide /></> : <Workspace />}
       </main>
     </div>
   )

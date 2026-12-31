@@ -40,6 +40,7 @@
 @layer components {
   .shell { @apply mx-auto w-[90%] max-w-6xl; }
   .panel { @apply rounded-2xl border border-line bg-surface shadow-xs; }
+  .field { @apply mt-1.5 block w-full rounded-lg border border-line bg-surface px-2 py-3 text-sm; }
   .action {
     @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors;
   }

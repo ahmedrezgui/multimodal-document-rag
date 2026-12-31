@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from 'react'
 import { FileText, Files, RefreshCw, Upload } from 'lucide-react'
 import { explainWarning, recentDocuments, upload, type DocumentSummary } from './api/documents'
 
-function DocumentRow({ doc }: { doc: DocumentSummary }) {
+type Props = { open?: (doc: DocumentSummary) => void }
+
+function DocumentRow({ doc, open }: { doc: DocumentSummary } & Props) {
   const warnings = Object.entries(doc.warnings)
   return (
-    <li className="flex gap-3 p-5 sm:px-6">
+    <li className="flex flex-wrap items-start gap-3 p-5 sm:px-6">
       <FileText className="mt-1 text-brand" size={20} />
-      <div className="min-w-0 grow text-sm">
+      <div className="min-w-0 flex-1 text-sm">
         <h3 className="font-semibold wrap-anywhere">{doc.name}</h3>
         <p className="mt-1 text-muted">
           {doc.pages} {doc.pages === 1 ? 'page' : 'pages'} · {doc.chunks} text {doc.chunks === 1 ? 'chunk' : 'chunks'}
@@ -23,11 +25,13 @@ function DocumentRow({ doc }: { doc: DocumentSummary }) {
           <code className="select-all text-xs wrap-anywhere text-muted">{doc.id}</code>
         </details>
       </div>
+      {open && <button className="action border border-line text-brand hover:bg-tint"
+        onClick={() => open(doc)}>Open PDF</button>}
     </li>
   )
 }
 
-export function Library() {
+export function Library({ open }: Props) {
   const [documents, setDocuments] = useState<DocumentSummary[]>([])
   const [refresh, setRefresh] = useState(0)
   const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'uploading'>('loading')
@@ -108,7 +112,7 @@ export function Library() {
               {importButton}
             </div>
             <ul aria-live="polite" className="divide-y divide-line">
-              {documents.map(doc => <DocumentRow key={doc.id} doc={doc} />)}
+              {documents.map(doc => <DocumentRow key={doc.id} doc={doc} open={open} />)}
             </ul>
           </>
         ) : (
