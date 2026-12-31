@@ -7,7 +7,7 @@ from collections import Counter
 from hashlib import sha256
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from document_intelligence.ingestion import Document
 from document_intelligence.local import EMBED, LocalModels, Vectors
@@ -22,6 +22,7 @@ class Hit(BaseModel):
     text: str
     source: Literal["text", "ocr", "image"] = "text"
     score: float = 0.0
+    complete_page_text: bool = Field(default=False, exclude=True)
 
 
 def words(text: str) -> list[str]:
@@ -75,7 +76,12 @@ class Index:
     def __init__(self, doc: Document, readings: list[Hit] | None = None) -> None:
         self.doc = doc
         self.spans = [
-            Hit(id=c.id, page=p.number, text=p.text[c.start : c.end])
+            Hit(
+                id=c.id,
+                page=p.number,
+                text=p.text[c.start : c.end],
+                complete_page_text=c.start == 0 and c.end == len(p.text) and len(p.text) <= 800,
+            )
             for p in doc.pages
             for c in p.chunks
         ]

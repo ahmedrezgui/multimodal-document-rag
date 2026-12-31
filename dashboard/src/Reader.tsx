@@ -150,13 +150,15 @@ export function Reader({ doc, close }: { doc: DocumentSummary, close: () => void
                 <select className="field" value={mode} disabled={busy}
                   onChange={e => { setMode(e.target.value); setResult(undefined) }}>
                   <option value="extract">Exact excerpt</option>
+                  <option value="lookup">Table lookup</option>
                   <option value="none">Evidence only</option>
-                  <option disabled={!enabled} value="local">Local Qwen</option>
+                  <option disabled={!enabled} value="local">Local · table or Qwen</option>
                 </select>
               </label>
             </div>
             <p className="text-xs/5 text-muted">
-              {enabled ? 'Model options use local Ollama. Verify generated answers against the source.'
+              {mode === 'lookup' ? 'Ask for a named row and measurement, such as “Burst interval”. Requires a two-column table with a unit in the header.'
+                : enabled ? 'Local answers check simple tables before using Ollama. Verify the cited pages.'
                 : 'Local models are off. Use keywords for exact excerpts.'}
             </p>
             <button className="action primary w-full disabled:opacity-60" disabled={busy || !question.trim()}>

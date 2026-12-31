@@ -106,6 +106,7 @@ def visual(index: Index, store: Registry, models: LocalModels, question: str, k:
                 id=page.id + ":image",
                 page=page.number,
                 text=page.text[:800],
+                complete_page_text=len(page.text) <= 800,
                 source="image",
                 score={"direct": 2, "partial": 1, "unrelated": 0}[result.relevance],
             )

@@ -7,7 +7,15 @@ from fastapi import APIRouter, HTTPException, Path, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
-from document_intelligence.answers import Answer, AnswerMode, Extract, LocalGenerator, answer
+from document_intelligence.answers import (
+    Answer,
+    AnswerMode,
+    Extract,
+    Generator,
+    LocalGenerator,
+    TableLookup,
+    answer,
+)
 from document_intelligence.config import Settings
 from document_intelligence.ingestion import IngestionError
 from document_intelligence.local import LocalModels, ModelError
@@ -39,11 +47,11 @@ def ask(store: Registry, doc_id: str, query: Query) -> Result:
     hits = search.query(query.question, query.k)
     response = None
     if query.answer_mode != "none":
-        generator = (
-            LocalGenerator(LocalModels(), store, doc_id)
-            if query.answer_mode == "local"
-            else Extract()
-        )
+        generator: Generator = Extract()
+        if query.answer_mode == "local":
+            generator = LocalGenerator(LocalModels(), store, doc_id)
+        elif query.answer_mode == "lookup":
+            generator = TableLookup()
         response = answer(query.question, hits, generator)
     return Result(document_id=doc_id, evidence=hits, answer=response)
 

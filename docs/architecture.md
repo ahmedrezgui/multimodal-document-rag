@@ -22,7 +22,11 @@ The [text index](../src/document_intelligence/retrieval.py) scores spans and ret
 
 [Answer assembly](../src/document_intelligence/answers.py) sends up to three hits with up to 800 text characters each to a generator. Visual hits may also supply a 560-pixel rendering. The default excerpt mode returns a literal line containing all query terms after stop-word removal. It can omit table headers and units. Select **Evidence only** to skip generation.
 
-The optional local generator returns structured text, status and numbered source slots. The server checks the slots against the current context and maps them to evidence IDs. It drops invalid references and rejects common URL, page-number and instruction patterns. A conflict requires at least two distinct sources. A lexical check rejects unsupported words for text-only evidence. Missing evidence produces an insufficient response.
+**Table lookup** is a deterministic CPU option for simple measurements. [The resolver](../src/document_intelligence/tables.py) accepts complete embedded page text of at most 800 characters with a two-column header such as `Mode Temperature (°C)`, then single-word row labels and signed numeric values. Ask for the row and measurement, for example `Eco temperature`. It preserves the unit, sign and decimal precision. For an English default-setting question, the evidence must also contain one explicit statement identifying the default row. The answer cites both the statement and the table.
+
+Duplicate labels, multiple matching tables, missing links, OCR-only readings and partial pages cannot support this lookup. Complex headers, merged cells, calculations and unit conversions are outside its scope. Only the retrieved context is checked. Always inspect the original layout.
+
+Local answer mode tries the same deterministic lookup first when it recognizes a matching measurement header. An unresolved recognized table query abstains. Other questions use Qwen, which returns structured text, status and numbered source slots. The server checks the slots against the current context and maps them to evidence IDs. It drops invalid references and rejects common URL, page-number and instruction patterns. A conflict requires at least two distinct sources. A lexical check rejects unsupported words for text-only evidence. Missing evidence produces an insufficient response.
 
 Document content, including OCR and pictures, is untrusted. The model gets no tools or action permissions. These checks cannot establish entailment or guarantee resistance to prompt injection. Image interpretation requires human verification. See the [answer audit](evaluation.md#human-answer-audit).
 
@@ -39,7 +43,7 @@ curl -fsS http://127.0.0.1:8000/api/documents/DOCUMENT_ID/pages/2 -o page.png
 uv run --locked folio query DOCUMENT_ID "Burst" --method bm25 -k 3
 ```
 
-The query endpoint accepts 1–500 characters and k from 1 to 10. Answer modes are `extract`, `none` and `local`. Resolve each `answer.citations` ID through `evidence[].id` to get the physical page and source. The CLI query prints ranked evidence. Page previews are PNGs rendered from the stored original, capped at 1,400 pixels on the long edge with a ten-second worker deadline. Search and preview share one compute slot per API process. Retry HTTP 429 after the active operation finishes. HTTP 503 indicates unavailable storage or a local model error.
+The query endpoint accepts 1–500 characters and k from 1 to 10. Answer modes are `extract`, `lookup`, `none` and `local`. Resolve each `answer.citations` ID through `evidence[].id` to get the physical page and source. The CLI query prints ranked evidence. Page previews are PNGs rendered from the stored original, capped at 1,400 pixels on the long edge with a ten-second worker deadline. Search and preview share one compute slot per API process. Retry HTTP 429 after the active operation finishes. HTTP 503 indicates unavailable storage or a local model error.
 
 ## Local inference
 

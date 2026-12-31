@@ -10,9 +10,10 @@ from document_intelligence.local import LocalModels
 from document_intelligence.registry import Registry
 from document_intelligence.render import render
 from document_intelligence.retrieval import Hit, words
+from document_intelligence.tables import lookup
 from document_intelligence.vision import thumbnail
 
-type AnswerMode = Literal["none", "extract", "local"]
+type AnswerMode = Literal["none", "extract", "local", "lookup"]
 type Status = Literal["supported", "insufficient", "conflicting"]
 STOP = frozenset(
     [
@@ -98,11 +99,31 @@ class Extract:
         return Draft(status="insufficient", answer="", sources=[])
 
 
+class TableLookup:
+    """Carry the unit from the header and cite any selector used to find the row."""
+
+    def try_lookup(self, question: str, context: list[Hit]) -> Draft | None:
+        result = lookup(question, context)
+        if result is None:
+            return None
+        if not result.slots or any(UNSAFE.search(context[i - 1].text) for i in result.slots):
+            return Draft(status="insufficient", answer="", sources=[])
+        return Draft(status="supported", answer=result.text, sources=list(result.slots))
+
+    def generate(self, question: str, context: list[Hit]) -> Draft:
+        return self.try_lookup(question, context) or Draft(
+            status="insufficient", answer="", sources=[]
+        )
+
+
 class LocalGenerator:
     def __init__(self, models: LocalModels, store: Registry, doc_id: str) -> None:
         self.models, self.store, self.doc_id = models, store, doc_id
 
     def generate(self, question: str, context: list[Hit]) -> Draft:
+        resolved = TableLookup().try_lookup(question, context)
+        if resolved is not None:
+            return resolved
         sources = []
         images = []
         for i, hit in enumerate(context, 1):

@@ -75,6 +75,21 @@ async def test_query_page_and_delete(
         hit = result["evidence"][0]
         assert result["answer"]["citations"] == [hit["id"]]
         assert hit["page"] == 2
+        lookup = await c.post(
+            atlas + "/query",
+            json={
+                "question": "What interval does the default Atlas profile use?",
+                "answer_mode": "lookup",
+            },
+        )
+        data = lookup.json()
+        assert data["answer"]["text"] == "Drift · 240 ms"
+        assert len(data["answer"]["citations"]) == 2
+        assert {h["page"] for h in data["evidence"] if h["id"] in data["answer"]["citations"]} == {
+            1,
+            2,
+        }
+        assert "complete_page_text" not in data["evidence"][0]
         assert (await c.get(atlas + "/pages/2")).content.startswith(b"\x89PNG")
         assert (await c.get(atlas + "/pages/4")).status_code == 404
         assert (await c.post(orion + "/query", json={"question": "Burst"})).json()["evidence"] == []
