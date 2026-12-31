@@ -79,3 +79,12 @@ test('imports a real PDF, persists page warnings and deduplicates', async ({ pag
   await page.getByRole('button', { name: 'Delete PDF' }).click()
   await expect(page.getByText('No documents yet')).toBeVisible()
 })
+
+test('switches between recorded evaluation splits', async ({ page }, info) => {
+  await page.goto('/#results')
+  await expect(page.getByRole('row')).toHaveCount(7)
+  await expect(page.getByText(/held-out split/)).toBeVisible()
+  await page.screenshot({ path: info.outputPath('experiments.png'), fullPage: true })
+  await page.getByLabel('Split').selectOption('development')
+  await expect(page.getByText(/development split/)).toBeVisible()
+})

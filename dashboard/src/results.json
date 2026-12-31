@@ -1,0 +1,1483 @@
+{
+  "commit": "1fd1df307835cd984bc32cf4727c58b87135662a",
+  "utc": "2026-12-30T23:16:06.076285+00:00",
+  "os": "Windows",
+  "python": "3.12.8",
+  "versions": {
+    "pypdf": "7.4.2",
+    "pypdfium2": "5.16.1",
+    "pillow": "13.0.0",
+    "document-intelligence": "0.1.0"
+  },
+  "corpus": {
+    "corpus": "v1",
+    "documents": [
+      {
+        "key": "atlas",
+        "file": "atlas.pdf",
+        "sha256": "5ea76024d54ac359b23c7791f68bf84a80030f77b7ebf810fd422023b979bf71",
+        "split": "development",
+        "language": "en",
+        "ingestion_ms": 485.1708
+      },
+      {
+        "key": "orion",
+        "file": "orion.pdf",
+        "sha256": "0674791b20ce609471ac02d55ab8b7d2289a42bb249f88470ba27842572b322e",
+        "split": "held-out",
+        "language": "fr",
+        "ingestion_ms": 435.2282
+      }
+    ]
+  },
+  "seed": 42,
+  "top_k": 2,
+  "chunk_chars": 800,
+  "model_digests": {
+    "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+    "qwen3-vl:2b-instruct": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e"
+  },
+  "builds": [
+    {
+      "document": "atlas",
+      "mode": "bm25",
+      "ms": 2.7667,
+      "tokens": 0
+    },
+    {
+      "document": "orion",
+      "mode": "bm25",
+      "ms": 1.411,
+      "tokens": 0
+    },
+    {
+      "document": "atlas",
+      "mode": "dense",
+      "ms": 4124.6356,
+      "tokens": 34
+    },
+    {
+      "document": "orion",
+      "mode": "dense",
+      "ms": 2112.8183,
+      "tokens": 48
+    },
+    {
+      "document": "atlas",
+      "mode": "hybrid",
+      "ms": 228.5748,
+      "tokens": 0
+    },
+    {
+      "document": "orion",
+      "mode": "hybrid",
+      "ms": 232.7272,
+      "tokens": 0
+    },
+    {
+      "document": "atlas",
+      "mode": "reranked",
+      "ms": 213.8831,
+      "tokens": 0
+    },
+    {
+      "document": "orion",
+      "mode": "reranked",
+      "ms": 270.9062,
+      "tokens": 0
+    },
+    {
+      "document": "atlas",
+      "mode": "ocr",
+      "ms": 7420.7386,
+      "tokens": 1166
+    },
+    {
+      "document": "orion",
+      "mode": "ocr",
+      "ms": 2265.8781,
+      "tokens": 1166
+    },
+    {
+      "document": "atlas",
+      "mode": "visual",
+      "ms": 3.0699,
+      "tokens": 0
+    },
+    {
+      "document": "orion",
+      "mode": "visual",
+      "ms": 2.2433,
+      "tokens": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "a1",
+      "split": "development",
+      "kind": "text",
+      "method": "bm25",
+      "pages": [
+        1
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.0613,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": ".atl",
+      "generation_ms": 0.0531,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53182464
+    },
+    {
+      "id": "a2",
+      "split": "development",
+      "kind": "table",
+      "method": "bm25",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.0945,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "40 ms",
+      "generation_ms": 0.0707,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53211136
+    },
+    {
+      "id": "a3",
+      "split": "development",
+      "kind": "cross-page",
+      "method": "bm25",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 0.0724,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Drift, 240 ms",
+      "generation_ms": 0.061,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53227520
+    },
+    {
+      "id": "a4",
+      "split": "development",
+      "kind": "chart",
+      "method": "bm25",
+      "pages": [
+        1
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 0.0862,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Second",
+      "generation_ms": 0.0668,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53231616
+    },
+    {
+      "id": "a5",
+      "split": "development",
+      "kind": "unanswerable",
+      "method": "bm25",
+      "pages": [
+        1
+      ],
+      "gold": [],
+      "retrieval_ms": 0.0773,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": null,
+      "generation_ms": 0.055,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53239808
+    },
+    {
+      "id": "o1",
+      "split": "held-out",
+      "kind": "text",
+      "method": "bm25",
+      "pages": [
+        1
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.0765,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": ".orn",
+      "generation_ms": 0.064,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53374976
+    },
+    {
+      "id": "o2",
+      "split": "held-out",
+      "kind": "table",
+      "method": "bm25",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.109,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "150 ms",
+      "generation_ms": 0.1327,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53383168
+    },
+    {
+      "id": "o3",
+      "split": "held-out",
+      "kind": "cross-page",
+      "method": "bm25",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 0.1887,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Sonde, 720 ms",
+      "generation_ms": 0.1005,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53387264
+    },
+    {
+      "id": "o4",
+      "split": "held-out",
+      "kind": "chart",
+      "method": "bm25",
+      "pages": [
+        1
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 0.1277,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Première",
+      "generation_ms": 0.102,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53399552
+    },
+    {
+      "id": "o5",
+      "split": "held-out",
+      "kind": "unanswerable",
+      "method": "bm25",
+      "pages": [
+        1
+      ],
+      "gold": [],
+      "retrieval_ms": 0.1032,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": null,
+      "generation_ms": 0.0695,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 53407744
+    },
+    {
+      "id": "a1",
+      "split": "development",
+      "kind": "text",
+      "method": "dense",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 444.948,
+      "retrieval_tokens": 9,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 55345152
+    },
+    {
+      "id": "a2",
+      "split": "development",
+      "kind": "table",
+      "method": "dense",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 487.3458,
+      "retrieval_tokens": 8,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 56565760
+    },
+    {
+      "id": "a3",
+      "split": "development",
+      "kind": "cross-page",
+      "method": "dense",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 431.4284,
+      "retrieval_tokens": 11,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 58449920
+    },
+    {
+      "id": "a4",
+      "split": "development",
+      "kind": "chart",
+      "method": "dense",
+      "pages": [],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 500.4766,
+      "retrieval_tokens": 12,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 55304192
+    },
+    {
+      "id": "a5",
+      "split": "development",
+      "kind": "unanswerable",
+      "method": "dense",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [],
+      "retrieval_ms": 422.7423,
+      "retrieval_tokens": 9,
+      "parent_rss_bytes": 55779328
+    },
+    {
+      "id": "o1",
+      "split": "held-out",
+      "kind": "text",
+      "method": "dense",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 461.4106,
+      "retrieval_tokens": 12,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 57716736
+    },
+    {
+      "id": "o2",
+      "split": "held-out",
+      "kind": "table",
+      "method": "dense",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 445.8163,
+      "retrieval_tokens": 15,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 59105280
+    },
+    {
+      "id": "o3",
+      "split": "held-out",
+      "kind": "cross-page",
+      "method": "dense",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 445.1034,
+      "retrieval_tokens": 20,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 58118144
+    },
+    {
+      "id": "o4",
+      "split": "held-out",
+      "kind": "chart",
+      "method": "dense",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 561.5536,
+      "retrieval_tokens": 17,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 58306560
+    },
+    {
+      "id": "o5",
+      "split": "held-out",
+      "kind": "unanswerable",
+      "method": "dense",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [],
+      "retrieval_ms": 474.9246,
+      "retrieval_tokens": 16,
+      "parent_rss_bytes": 58769408
+    },
+    {
+      "id": "a1",
+      "split": "development",
+      "kind": "text",
+      "method": "hybrid",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 524.5181,
+      "retrieval_tokens": 9,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 59805696
+    },
+    {
+      "id": "a2",
+      "split": "development",
+      "kind": "table",
+      "method": "hybrid",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 559.9902,
+      "retrieval_tokens": 8,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 61337600
+    },
+    {
+      "id": "a3",
+      "split": "development",
+      "kind": "cross-page",
+      "method": "hybrid",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 490.8632,
+      "retrieval_tokens": 11,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 60231680
+    },
+    {
+      "id": "a4",
+      "split": "development",
+      "kind": "chart",
+      "method": "hybrid",
+      "pages": [
+        1
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 415.9534,
+      "retrieval_tokens": 12,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 60575744
+    },
+    {
+      "id": "a5",
+      "split": "development",
+      "kind": "unanswerable",
+      "method": "hybrid",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [],
+      "retrieval_ms": 439.0541,
+      "retrieval_tokens": 9,
+      "parent_rss_bytes": 60702720
+    },
+    {
+      "id": "o1",
+      "split": "held-out",
+      "kind": "text",
+      "method": "hybrid",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 425.1504,
+      "retrieval_tokens": 12,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 61808640
+    },
+    {
+      "id": "o2",
+      "split": "held-out",
+      "kind": "table",
+      "method": "hybrid",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 527.6307,
+      "retrieval_tokens": 15,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 59498496
+    },
+    {
+      "id": "o3",
+      "split": "held-out",
+      "kind": "cross-page",
+      "method": "hybrid",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 486.4572,
+      "retrieval_tokens": 20,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 59981824
+    },
+    {
+      "id": "o4",
+      "split": "held-out",
+      "kind": "chart",
+      "method": "hybrid",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 419.5262,
+      "retrieval_tokens": 17,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 60162048
+    },
+    {
+      "id": "o5",
+      "split": "held-out",
+      "kind": "unanswerable",
+      "method": "hybrid",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [],
+      "retrieval_ms": 482.9558,
+      "retrieval_tokens": 16,
+      "parent_rss_bytes": 60653568
+    },
+    {
+      "id": "a1",
+      "split": "development",
+      "kind": "text",
+      "method": "reranked",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 441.7147,
+      "retrieval_tokens": 9,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 61763584
+    },
+    {
+      "id": "a2",
+      "split": "development",
+      "kind": "table",
+      "method": "reranked",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 456.7025,
+      "retrieval_tokens": 8,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 62652416
+    },
+    {
+      "id": "a3",
+      "split": "development",
+      "kind": "cross-page",
+      "method": "reranked",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 446.7798,
+      "retrieval_tokens": 11,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 61505536
+    },
+    {
+      "id": "a4",
+      "split": "development",
+      "kind": "chart",
+      "method": "reranked",
+      "pages": [
+        1
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 413.9994,
+      "retrieval_tokens": 12,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 61743104
+    },
+    {
+      "id": "a5",
+      "split": "development",
+      "kind": "unanswerable",
+      "method": "reranked",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [],
+      "retrieval_ms": 449.1372,
+      "retrieval_tokens": 9,
+      "parent_rss_bytes": 62046208
+    },
+    {
+      "id": "o1",
+      "split": "held-out",
+      "kind": "text",
+      "method": "reranked",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 484.5988,
+      "retrieval_tokens": 12,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 63070208
+    },
+    {
+      "id": "o2",
+      "split": "held-out",
+      "kind": "table",
+      "method": "reranked",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 460.7735,
+      "retrieval_tokens": 15,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 55267328
+    },
+    {
+      "id": "o3",
+      "split": "held-out",
+      "kind": "cross-page",
+      "method": "reranked",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 429.2823,
+      "retrieval_tokens": 20,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 56020992
+    },
+    {
+      "id": "o4",
+      "split": "held-out",
+      "kind": "chart",
+      "method": "reranked",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 425.8632,
+      "retrieval_tokens": 17,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 57671680
+    },
+    {
+      "id": "o5",
+      "split": "held-out",
+      "kind": "unanswerable",
+      "method": "reranked",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [],
+      "retrieval_ms": 423.2919,
+      "retrieval_tokens": 16,
+      "parent_rss_bytes": 58773504
+    },
+    {
+      "id": "a1",
+      "split": "development",
+      "kind": "text",
+      "method": "ocr",
+      "pages": [
+        1
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.0865,
+      "retrieval_tokens": 0,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 56082432
+    },
+    {
+      "id": "a2",
+      "split": "development",
+      "kind": "table",
+      "method": "ocr",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.0979,
+      "retrieval_tokens": 0,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 55160832
+    },
+    {
+      "id": "a3",
+      "split": "development",
+      "kind": "cross-page",
+      "method": "ocr",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 0.0889,
+      "retrieval_tokens": 0,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 55615488
+    },
+    {
+      "id": "a4",
+      "split": "development",
+      "kind": "chart",
+      "method": "ocr",
+      "pages": [
+        1
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 0.0683,
+      "retrieval_tokens": 0,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 55664640
+    },
+    {
+      "id": "a5",
+      "split": "development",
+      "kind": "unanswerable",
+      "method": "ocr",
+      "pages": [
+        1
+      ],
+      "gold": [],
+      "retrieval_ms": 0.0779,
+      "retrieval_tokens": 0,
+      "parent_rss_bytes": 55726080
+    },
+    {
+      "id": "o1",
+      "split": "held-out",
+      "kind": "text",
+      "method": "ocr",
+      "pages": [
+        1
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 0.0615,
+      "retrieval_tokens": 0,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 57470976
+    },
+    {
+      "id": "o2",
+      "split": "held-out",
+      "kind": "table",
+      "method": "ocr",
+      "pages": [
+        2,
+        1
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 0.0784,
+      "retrieval_tokens": 0,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 56295424
+    },
+    {
+      "id": "o3",
+      "split": "held-out",
+      "kind": "cross-page",
+      "method": "ocr",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 0.09,
+      "retrieval_tokens": 0,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "parent_rss_bytes": 56639488
+    },
+    {
+      "id": "o4",
+      "split": "held-out",
+      "kind": "chart",
+      "method": "ocr",
+      "pages": [
+        1
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 0.072,
+      "retrieval_tokens": 0,
+      "recall1": 0.0,
+      "recall2": 0.0,
+      "mrr2": 0.0,
+      "ndcg2": 0.0,
+      "parent_rss_bytes": 56676352
+    },
+    {
+      "id": "o5",
+      "split": "held-out",
+      "kind": "unanswerable",
+      "method": "ocr",
+      "pages": [
+        1
+      ],
+      "gold": [],
+      "retrieval_ms": 0.085,
+      "retrieval_tokens": 0,
+      "parent_rss_bytes": 56705024
+    },
+    {
+      "id": "a1",
+      "split": "development",
+      "kind": "text",
+      "method": "visual",
+      "pages": [
+        1
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 6197.581,
+      "retrieval_tokens": 3499,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": ".atl",
+      "generation_ms": 2358.5114,
+      "generation_tokens": 1270,
+      "parent_rss_bytes": 57303040
+    },
+    {
+      "id": "a2",
+      "split": "development",
+      "kind": "table",
+      "method": "visual",
+      "pages": [
+        2
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 3578.9367,
+      "retrieval_tokens": 3494,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "40 ms",
+      "generation_ms": 2376.4661,
+      "generation_tokens": 1270,
+      "parent_rss_bytes": 58343424
+    },
+    {
+      "id": "a3",
+      "split": "development",
+      "kind": "cross-page",
+      "method": "visual",
+      "pages": [
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 3742.1598,
+      "retrieval_tokens": 3503,
+      "recall1": 0.5,
+      "recall2": 0.5,
+      "mrr2": 1.0,
+      "ndcg2": 0.6131471927654584,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Drift, 240 ms",
+      "generation_ms": 1801.1952,
+      "generation_tokens": 1274,
+      "parent_rss_bytes": 60895232
+    },
+    {
+      "id": "a4",
+      "split": "development",
+      "kind": "chart",
+      "method": "visual",
+      "pages": [
+        3
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 3661.5017,
+      "retrieval_tokens": 3506,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Second",
+      "generation_ms": 2630.9337,
+      "generation_tokens": 1260,
+      "parent_rss_bytes": 58085376
+    },
+    {
+      "id": "a5",
+      "split": "development",
+      "kind": "unanswerable",
+      "method": "visual",
+      "pages": [],
+      "gold": [],
+      "retrieval_ms": 3770.9704,
+      "retrieval_tokens": 3498,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": null,
+      "generation_ms": 0.48,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 58978304
+    },
+    {
+      "id": "o1",
+      "split": "held-out",
+      "kind": "text",
+      "method": "visual",
+      "pages": [
+        1
+      ],
+      "gold": [
+        1
+      ],
+      "retrieval_ms": 6190.725,
+      "retrieval_tokens": 3510,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": ".orn",
+      "generation_ms": 2484.6348,
+      "generation_tokens": 1282,
+      "parent_rss_bytes": 58728448
+    },
+    {
+      "id": "o2",
+      "split": "held-out",
+      "kind": "table",
+      "method": "visual",
+      "pages": [
+        2
+      ],
+      "gold": [
+        2
+      ],
+      "retrieval_ms": 3783.5715,
+      "retrieval_tokens": 3512,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "150 ms",
+      "generation_ms": 3061.2105,
+      "generation_tokens": 1281,
+      "parent_rss_bytes": 59224064
+    },
+    {
+      "id": "o3",
+      "split": "held-out",
+      "kind": "cross-page",
+      "method": "visual",
+      "pages": [
+        1,
+        2
+      ],
+      "gold": [
+        1,
+        2
+      ],
+      "retrieval_ms": 3673.9049,
+      "retrieval_tokens": 3526,
+      "recall1": 0.5,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Sonde, 720 ms",
+      "generation_ms": 3284.14,
+      "generation_tokens": 2415,
+      "parent_rss_bytes": 56827904
+    },
+    {
+      "id": "o4",
+      "split": "held-out",
+      "kind": "chart",
+      "method": "visual",
+      "pages": [
+        3
+      ],
+      "gold": [
+        3
+      ],
+      "retrieval_ms": 3857.0301,
+      "retrieval_tokens": 3521,
+      "recall1": 1.0,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": "Première",
+      "generation_ms": 2590.4962,
+      "generation_tokens": 1269,
+      "parent_rss_bytes": 57597952
+    },
+    {
+      "id": "o5",
+      "split": "held-out",
+      "kind": "unanswerable",
+      "method": "visual",
+      "pages": [],
+      "gold": [],
+      "retrieval_ms": 4052.996,
+      "retrieval_tokens": 3518,
+      "answer": "",
+      "status": "insufficient",
+      "cited": [],
+      "reference": null,
+      "generation_ms": 0.5391,
+      "generation_tokens": 0,
+      "parent_rss_bytes": 58527744
+    }
+  ],
+  "ollama": "0.40.22",
+  "summary": [
+    {
+      "method": "bm25",
+      "split": "development",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 0.0773,
+      "p95_ms": 0.0945
+    },
+    {
+      "method": "bm25",
+      "split": "held-out",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 0.109,
+      "p95_ms": 0.1887
+    },
+    {
+      "method": "dense",
+      "split": "development",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 444.948,
+      "p95_ms": 500.4766
+    },
+    {
+      "method": "dense",
+      "split": "held-out",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 461.4106,
+      "p95_ms": 561.5536
+    },
+    {
+      "method": "hybrid",
+      "split": "development",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 490.8632,
+      "p95_ms": 559.9902
+    },
+    {
+      "method": "hybrid",
+      "split": "held-out",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 482.9558,
+      "p95_ms": 527.6307
+    },
+    {
+      "method": "reranked",
+      "split": "development",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 446.7798,
+      "p95_ms": 456.7025
+    },
+    {
+      "method": "reranked",
+      "split": "held-out",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 429.2823,
+      "p95_ms": 484.5988
+    },
+    {
+      "method": "ocr",
+      "split": "development",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 0.0865,
+      "p95_ms": 0.0979
+    },
+    {
+      "method": "ocr",
+      "split": "held-out",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.625,
+      "recall2": 0.75,
+      "mrr2": 0.75,
+      "ndcg2": 0.75,
+      "p50_ms": 0.0784,
+      "p95_ms": 0.09
+    },
+    {
+      "method": "visual",
+      "split": "development",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.875,
+      "recall2": 0.875,
+      "mrr2": 1.0,
+      "ndcg2": 0.9033,
+      "p50_ms": 3742.1598,
+      "p95_ms": 6197.581
+    },
+    {
+      "method": "visual",
+      "split": "held-out",
+      "answerable": 4,
+      "queries": 5,
+      "recall1": 0.875,
+      "recall2": 1.0,
+      "mrr2": 1.0,
+      "ndcg2": 1.0,
+      "p50_ms": 3857.0301,
+      "p95_ms": 6190.725
+    }
+  ]
+}

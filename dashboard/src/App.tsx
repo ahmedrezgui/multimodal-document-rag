@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import {
-  ArrowLeft, BookOpen, LayoutGrid, Monitor, Moon, ShieldCheck, Sun,
+  ArrowLeft, BookOpen, ChartColumn, LayoutGrid, Monitor, Moon, ShieldCheck, Sun,
 } from 'lucide-react'
 import { Library } from './Library'
 import { Connection } from './Connection'
 import { Reader } from './Reader'
+import { Experiments } from './Experiments'
 import type { DocumentSummary } from './api/documents'
 
-function Header({ guide }: { guide: boolean }) {
+function Header({ view }: { view: string }) {
   const [dark, setDark] = useState(false)
 
   useEffect(() => {
@@ -22,11 +23,14 @@ function Header({ guide }: { guide: boolean }) {
           <img src="/folio.svg" alt="" width="34" height="34" />
           Folio
         </a>
-        <nav aria-label="Main" className="order-last flex h-12 w-full gap-7 md:order-none md:h-full md:w-auto">
-          <a href="#workspace" aria-current={!guide ? 'page' : undefined} className="tab">
+        <nav aria-label="Main" className="order-last flex h-12 w-full justify-between max-sm:[&_svg]:hidden md:order-none md:h-full md:w-auto md:gap-6">
+          <a href="#workspace" aria-current={view === 'workspace' ? 'page' : undefined} className="tab">
             <LayoutGrid size={17} /> Workspace
           </a>
-          <a href="#guide" aria-current={guide ? 'page' : undefined} className="tab">
+          <a href="#results" aria-current={view === 'results' ? 'page' : undefined} className="tab">
+            <ChartColumn size={17} /> Experiments
+          </a>
+          <a href="#guide" aria-current={view === 'guide' ? 'page' : undefined} className="tab">
             <BookOpen size={18} /> Guide
           </a>
         </nav>
@@ -106,12 +110,17 @@ function Guide() {
   )
 }
 
+function currentView() {
+  const view = window.location.hash.slice(1)
+  return ['guide', 'results'].includes(view) ? view : 'workspace'
+}
+
 export function App() {
-  const [guide, setGuide] = useState(() => window.location.hash === '#guide')
+  const [view, setView] = useState(currentView)
 
   useEffect(() => {
     function navigate() {
-      setGuide(window.location.hash === '#guide')
+      setView(currentView())
       window.scrollTo(0, 0)
     }
     window.addEventListener('hashchange', navigate)
@@ -120,10 +129,10 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-canvas text-ink">
-      <Header guide={guide} />
+      <Header view={view} />
       <main className="shell py-8 sm:py-12">
-        {guide ? <><h1 className="mb-7 text-3xl font-semibold tracking-tight">Workspace guide</h1>
-          <Guide /></> : <Workspace />}
+        {view === 'guide' ? <><h1 className="mb-7 text-3xl font-semibold tracking-tight">Workspace guide</h1>
+          <Guide /></> : view === 'results' ? <Experiments /> : <Workspace />}
       </main>
     </div>
   )
