@@ -1,0 +1,14 @@
+{
+  "key": "uno",
+  "title": "Arduino UNO R3 Board, Full Pinout (A000066)",
+  "publisher": "Arduino",
+  "revision": "2022-10-06",
+  "url": "https://docs.arduino.cc/static/c57a658e0f7afad334f6f73e82dfd83d/A000066-full-pinout.pdf",
+  "license": "CC-BY-SA-4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "sha256": "088b4d7d776abf443cb050c31875221aa5fc7f0533470b33e035c249cf240007",
+  "bytes": 345772,
+  "pages": 5,
+  "language": "en",
+  "split": "development"
+}

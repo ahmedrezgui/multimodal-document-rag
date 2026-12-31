@@ -62,6 +62,7 @@ flowchart LR
 - [PDF ingestion, provenance and retention](docs/ingestion.md)
 - [Retrieval, generation, API examples and deployment](docs/architecture.md)
 - [Synthetic corpus and annotation design](benchmark/v1/README.md)
+- [Multilingual hardware benchmark pilot](benchmark/v2/README.md)
 - [Tests, CI and development](docs/development.md)
 
 This is a local single-user application. It has no authentication and stores PDFs and derived data unencrypted. Use trusted inputs on loopback. Generated readings can be wrong. Check the cited pages.

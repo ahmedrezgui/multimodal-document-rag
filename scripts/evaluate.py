@@ -1,4 +1,4 @@
-"""Evaluate a synthetic split in temporary storage, optionally using local models."""
+"""Evaluate one isolated benchmark in temporary storage, optionally with local models."""
 
 import argparse
 import json
@@ -17,6 +17,7 @@ from time import perf_counter
 import psutil
 
 from document_intelligence.answers import Extract, LocalGenerator, answer
+from document_intelligence.benchmark import parallel_questions
 from document_intelligence.local import LocalModels
 from document_intelligence.metrics import page_metrics
 from document_intelligence.registry import Registry
@@ -31,32 +32,50 @@ def elapsed(start: float) -> float:
 
 def aggregate(rows: list[dict]) -> list[dict]:
     result = []
-    for method in dict.fromkeys(r["method"] for r in rows):
-        for split in ("development", "held-out", "probes"):
-            subset = [r for r in rows if r["method"] == method and r["split"] == split]
-            scored = [r for r in subset if r["gold"]]
-            if not scored:
-                continue
-            times = sorted(r["retrieval_ms"] for r in subset)
-            metrics = {
-                name: round(mean(r[name] for r in scored), 4)
-                for name in ("recall1", "recall2", "mrr2", "ndcg2")
+    groups = {}
+    for row in rows:
+        key = row["method"], row["split"], row["query_language"]
+        groups.setdefault(key, []).append(row)
+    for (method, split, language), subset in groups.items():
+        scored = [r for r in subset if r["gold"]]
+        if not scored:
+            continue
+        times = sorted(r["retrieval_ms"] for r in subset)
+        metrics = {
+            name: round(mean(r[name] for r in scored), 4)
+            for name in ("recall1", "recall2", "mrr2", "ndcg2")
+        }
+        result.append(
+            {
+                "method": method,
+                "split": split,
+                "query_language": language,
+                "answerable": len(scored),
+                "queries": len(subset),
+                **metrics,
+                "p50_ms": median(times),
+                "p95_ms": times[ceil(len(times) * 0.95) - 1],
             }
-            result.append(
-                {
-                    "method": method,
-                    "split": split,
-                    "answerable": len(scored),
-                    "queries": len(subset),
-                    **metrics,
-                    "p50_ms": median(times),
-                    "p95_ms": times[ceil(len(times) * 0.95) - 1],
-                }
-            )
+        )
     return result
 
 
-def run(output: Path, full: bool, folder: Path, split: str) -> None:
+def prepare(folder: Path, split: str, hardware_pdf: Path) -> tuple[dict, Path, list[dict]]:
+    if split == "hardware":
+        source = json.loads((ROOT / "benchmark/v2/source.json").read_text(encoding="utf-8"))
+        labels = ROOT / "benchmark/v2/questions.jsonl"
+        if not hardware_pdf.is_file():
+            raise SystemExit("Missing hardware PDF. See benchmark/v2/README.md for setup.")
+        with hardware_pdf.open("rb") as stream:
+            data = stream.read(source["bytes"] + 1)
+        if len(data) != source["bytes"] or sha256(data).hexdigest() != source["sha256"]:
+            raise SystemExit("Unexpected hardware PDF revision. Check the source manifest.")
+        source["file"] = "uno.pdf"
+        (folder / source["file"]).write_bytes(data)
+        metadata = {"corpus": "hardware-v2", "review": "provisional", "documents": [source]}
+        groups = [json.loads(s) for s in labels.read_text(encoding="utf-8").splitlines()]
+        return metadata, labels, parallel_questions(groups, source["key"], source["pages"])
+
     subprocess.run(
         [sys.executable, str(ROOT / "scripts/build_corpus.py"), "--output", str(folder)], check=True
     )
@@ -80,6 +99,11 @@ def run(output: Path, full: bool, folder: Path, split: str) -> None:
     elif split != "all":
         metadata["documents"] = [d for d in metadata["documents"] if d["split"] == split]
     questions = [json.loads(s) for s in labels.read_text(encoding="utf-8").splitlines()]
+    return metadata, labels, questions
+
+
+def run(output: Path, full: bool, folder: Path, split: str, hardware_pdf: Path) -> None:
+    metadata, labels, questions = prepare(folder, split, hardware_pdf)
     store = Registry(folder)
     ids = {}
     for src in metadata["documents"]:
@@ -87,6 +111,8 @@ def run(output: Path, full: bool, folder: Path, split: str) -> None:
         summary = store.add((folder / src["file"]).read_bytes(), src["file"])
         src["ingestion_ms"] = elapsed(start)
         assert summary.id == "doc_" + src["sha256"]
+        if "pages" in src and summary.pages != src["pages"]:
+            raise ValueError("Unexpected physical page count")
         ids[src["key"]] = summary.id
     rows = []
     report = {
@@ -137,6 +163,8 @@ def run(output: Path, full: bool, folder: Path, split: str) -> None:
                 row = {
                     "id": q["id"],
                     "split": src["split"],
+                    "query_language": q.get("language", src["language"]),
+                    "group": q.get("group", q["id"]),
                     "kind": q["kind"],
                     "method": mode,
                     "pages": pages,
@@ -153,7 +181,7 @@ def run(output: Path, full: bool, folder: Path, split: str) -> None:
                         recall1=page_metrics(pages, gold, 1)["recall"],
                         **{k + "2": v for k, v in metrics.items()},
                     )
-                if mode in {"bm25", "visual"}:
+                if split != "hardware" and mode in {"bm25", "visual"}:
                     start = perf_counter()
                     models = LocalModels() if mode == "visual" else None
                     generator = LocalGenerator(models, store, doc_id) if models else Extract()
@@ -180,12 +208,13 @@ if __name__ == "__main__":
     cli.add_argument("--full", action="store_true", help="Use locally installed Ollama models")
     cli.add_argument(
         "--split",
-        choices=["development", "held-out", "all", "probes"],
+        choices=["development", "held-out", "all", "probes", "hardware"],
         default="development",
-        help="Default to development. Probes are outside v1.",
+        help="Default to development. Probes and hardware are separate from v1.",
     )
+    cli.add_argument("--hardware-pdf", type=Path, default=ROOT / "data/hardware-v2/uno.pdf")
     cli.add_argument("--output", type=Path)
     args = cli.parse_args()
     destination = args.output or ROOT / "reports/generated" / f"{args.split}.json"
     with TemporaryDirectory() as temp:
-        run(destination, args.full, Path(temp), args.split)
+        run(destination, args.full, Path(temp), args.split, args.hardware_pdf)
