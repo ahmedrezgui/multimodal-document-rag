@@ -1,6 +1,6 @@
 # Multilingual hardware benchmark · development pilot
 
-**Provisional labels.** Ten question groups share an English source and use parallel English, French and Arabic queries. Each language has one text question, six diagram lookups, one cross-page question and two unanswerable cases. The resulting 30 queries represent ten information needs. This is a cross-language retrieval check on one document. It cannot establish performance on native French or Arabic manuals.
+**Human-reviewed development labels.** All ten groups were reviewed against the PDF, including the wording in English, French and Arabic. Each language has one text question, six diagram lookups, one cross-page question and two unanswerable cases. The resulting 30 queries represent ten information needs. This is a cross-language retrieval check on one English document. It cannot establish performance on native French or Arabic manuals.
 
 ## Source and setup
 

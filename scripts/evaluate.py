@@ -72,7 +72,9 @@ def prepare(folder: Path, split: str, hardware_pdf: Path) -> tuple[dict, Path, l
             raise SystemExit("Unexpected hardware PDF revision. Check the source manifest.")
         source["file"] = "uno.pdf"
         (folder / source["file"]).write_bytes(data)
-        metadata = {"corpus": "hardware-v2", "review": "provisional", "documents": [source]}
+        if sha256(labels.read_bytes()).hexdigest() != source["reviewed_labels_sha256"]:
+            raise SystemExit("Hardware labels differ from the reviewed revision.")
+        metadata = {"corpus": "hardware-v2", "review": "human-reviewed", "documents": [source]}
         groups = [json.loads(s) for s in labels.read_text(encoding="utf-8").splitlines()]
         return metadata, labels, parallel_questions(groups, source["key"], source["pages"])
 

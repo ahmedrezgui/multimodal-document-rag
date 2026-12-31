@@ -2,6 +2,7 @@ import json
 import subprocess
 import sys
 from collections import Counter
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,13 @@ def groups() -> list[dict]:
 
 def test_parallel_questions_share_pages() -> None:
     source = json.loads((ROOT / "benchmark/v2/source.json").read_text(encoding="utf-8"))
+    assert source["sha256"] == "088b4d7d776abf443cb050c31875221aa5fc7f0533470b33e035c249cf240007"
+    labels = (ROOT / "benchmark/v2/questions.jsonl").read_bytes()
+    assert sha256(labels).hexdigest() == source["reviewed_labels_sha256"]
+    assert (
+        source["reviewed_labels_sha256"]
+        == "cfea1bb1e6a4d476702b0b7d722ee5da34f6562809f1fe158c853f4506774b12"
+    )
     rows = parallel_questions(groups(), source["key"], source["pages"])
     assert len({q["id"] for q in rows}) == 30
     assert Counter(q["language"] for q in rows) == {"en": 10, "fr": 10, "ar": 10}
