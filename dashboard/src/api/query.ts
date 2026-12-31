@@ -7,6 +7,7 @@ export const methods = {
   reranked: 'Hybrid · reranked',
   ocr: 'BM25 + local OCR',
   visual: 'Visual · page images',
+  multimodal: 'Visual + keywords',
 }
 
 export interface Hit {

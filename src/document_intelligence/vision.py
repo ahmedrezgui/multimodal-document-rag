@@ -1,7 +1,9 @@
 """Pixel-based ranking and separate, explicitly derived transcription."""
 
+import base64
 import json
 from hashlib import sha256
+from importlib.metadata import version
 from io import BytesIO
 from typing import Literal
 
@@ -32,6 +34,22 @@ def thumbnail(png: bytes, edge: int = 672) -> bytes:
         return output.getvalue()
 
 
+RENDER_VERSION = f"pdfium2-{version('pypdfium2')}:pillow-{version('pillow')}:v1"
+
+
+def page_image(store: Registry, doc_id: str, number: int) -> bytes:
+    """Reuse at most six 840-pixel candidate rasters per PDF across queries."""
+    key = f"{RENDER_VERSION}:840"
+    slot = f"image:{(number - 1) % 6}"
+    fingerprint = f"{key}:p{number}"
+    cached = store.feature(doc_id, slot, fingerprint)
+    if cached:
+        return base64.b64decode(cached, validate=True)
+    image = thumbnail(render(store, doc_id, number), 840)
+    store.save_feature(doc_id, slot, fingerprint, base64.b64encode(image).decode("ascii"))
+    return image
+
+
 def transcribe(doc: Document, store: Registry, models: LocalModels) -> list[Hit]:
     """OCR fallback only on pages that have no extractable text."""
     pages = [p for p in doc.pages if not p.text.strip()]
@@ -39,7 +57,7 @@ def transcribe(doc: Document, store: Registry, models: LocalModels) -> list[Hit]
         raise ModelError("ocr_page_limit")
     readings = []
     for page in pages:
-        key = f"{models.digest(VISION)}:render-v1:ocr-v2"
+        key = f"{models.digest(VISION)}:{RENDER_VERSION}:ocr-v2"
         kind = f"ocr:{page.number}"
         raw = store.feature(doc.id, kind, key)
         if raw is None:
@@ -81,7 +99,7 @@ def visual(index: Index, store: Registry, models: LocalModels, question: str, k:
             "part, unrelated if the evidence is absent. Do not infer missing facts.",
             json.dumps({"question": question}, ensure_ascii=False),
             Relevance,
-            [thumbnail(render(store, doc.id, number), 840)],
+            [page_image(store, doc.id, number)],
         )
         ranked.append(
             Hit(

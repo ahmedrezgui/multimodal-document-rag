@@ -9,7 +9,7 @@ from document_intelligence.local import LocalModels
 from document_intelligence.registry import Registry
 from document_intelligence.render import render
 from document_intelligence.search import Search
-from document_intelligence.vision import Reading, Relevance
+from document_intelligence.vision import Reading, Relevance, page_image
 
 
 def test_render_and_scope(tmp_path: Path, corpus: Path) -> None:
@@ -53,3 +53,17 @@ def test_visual_and_ocr_are_distinct(
     result = Search(store, doc.id, "visual").query("diagram")
     assert result[0].source == "image" and result[0].page == 2
     assert not result[0].text
+
+
+def test_multimodal_keeps_page_identity_and_cached_pixels(
+    tmp_path: Path, corpus: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    store = Registry(tmp_path)
+    doc = store.add((corpus / "atlas.pdf").read_bytes(), "atlas.pdf")
+    monkeypatch.setenv("DI_LOCAL_MODELS", "true")
+    ratings = iter(["unrelated", "unrelated", "direct"])
+    monkeypatch.setattr(LocalModels, "generate", lambda *_: Relevance(relevance=next(ratings)))
+    hits = Search(store, doc.id, "multimodal").query("Burst", 2)
+    assert {(h.page, h.source) for h in hits} == {(2, "text"), (3, "image")}
+    monkeypatch.setattr("document_intelligence.vision.render", lambda *_: pytest.fail("cache miss"))
+    assert page_image(store, doc.id, 3).startswith(b"\x89PNG")
