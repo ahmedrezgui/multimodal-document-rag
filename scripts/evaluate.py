@@ -104,7 +104,9 @@ def prepare(folder: Path, split: str, hardware_pdf: Path) -> tuple[dict, Path, l
     return metadata, labels, questions
 
 
-def run(output: Path, full: bool, folder: Path, split: str, hardware_pdf: Path) -> None:
+def run(
+    output: Path, methods: tuple[str, ...], folder: Path, split: str, hardware_pdf: Path
+) -> None:
     metadata, labels, questions = prepare(folder, split, hardware_pdf)
     store = Registry(folder)
     ids = {}
@@ -130,16 +132,17 @@ def run(output: Path, full: bool, folder: Path, split: str, hardware_pdf: Path) 
         "corpus": metadata,
         "labels_sha256": sha256(labels.read_bytes()).hexdigest(),
         "seed": 42,
+        "methods": methods,
         "top_k": 2,
         "chunk_chars": 800,
         "model_digests": {},
         "builds": [],
         "rows": rows,
     }
-    if full:
+    if any(method != "bm25" for method in methods):
         report["ollama"] = LocalModels().call("version")["version"]
     output.parent.mkdir(parents=True, exist_ok=True)
-    for mode in MODES if full else ["bm25"]:
+    for mode in methods:
         for src in metadata["documents"]:
             doc_id = ids[src["key"]]
             start = perf_counter()
@@ -207,7 +210,9 @@ def run(output: Path, full: bool, folder: Path, split: str, hardware_pdf: Path) 
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--full", action="store_true", help="Use locally installed Ollama models")
+    suites = cli.add_mutually_exclusive_group()
+    suites.add_argument("--full", action="store_true", help="Compare all local retrieval methods")
+    suites.add_argument("--text", action="store_true", help="Compare BM25 and MiniLM methods only")
     cli.add_argument(
         "--split",
         choices=["development", "held-out", "all", "probes", "hardware"],
@@ -218,5 +223,10 @@ if __name__ == "__main__":
     cli.add_argument("--output", type=Path)
     args = cli.parse_args()
     destination = args.output or ROOT / "reports/generated" / f"{args.split}.json"
+    methods = ("bm25",)
+    if args.text:
+        methods = ("bm25", "dense", "hybrid", "reranked")
+    elif args.full:
+        methods = MODES
     with TemporaryDirectory() as temp:
-        run(destination, args.full, Path(temp), args.split, args.hardware_pdf)
+        run(destination, methods, Path(temp), args.split, args.hardware_pdf)

@@ -36,9 +36,21 @@ def test_offline_evaluation_isolates_held_out(
     result = json.loads(report.read_text(encoding="utf-8"))
     assert {doc["key"] for doc in result["corpus"]["documents"]} == keys
     assert len(result["rows"]) == count
+    assert result["methods"] == ["bm25"]
     assert all(r["method"] == "bm25" and r["split"] != "held-out" for r in result["rows"])
     assert result["summary"][0]["queries"] == count
     assert not result["model_digests"]
+
+
+def test_evaluation_suites_are_exclusive() -> None:
+    proc = subprocess.run(
+        [sys.executable, "scripts/evaluate.py", "--full", "--text"],
+        cwd=Path(__file__).resolve().parents[1],
+        capture_output=True,
+        text=True,
+    )
+    assert proc.returncode == 2
+    assert "--text" in proc.stderr and "--full" in proc.stderr
 
 
 def test_offline_evaluation(tmp_path: Path) -> None:
