@@ -15,6 +15,7 @@ from document_intelligence.answers import (
     LocalGenerator,
     TableLookup,
     answer,
+    linked,
 )
 from document_intelligence.config import Settings
 from document_intelligence.ingestion import IngestionError
@@ -53,7 +54,9 @@ def ask(store: Registry, doc_id: str, query: Query) -> Result:
     search = Search(store, doc_id, query.method)
     hits = search.query(query.question, query.k)
     response = None
-    if query.answer_mode != "none":
+    if query.answer_mode == "linked":
+        response = linked(query.question, hits)
+    elif query.answer_mode != "none":
         generator: Generator = Extract()
         if query.answer_mode == "local":
             generator = LocalGenerator(LocalModels(), store, doc_id)

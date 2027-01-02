@@ -29,7 +29,7 @@ class QueryLimit:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        if scope["type"] == "http" and scope["path"].rstrip("/").endswith("/query"):
+        if scope["type"] == "http" and scope["path"].rstrip("/").endswith(("/query", "/regions")):
             length = dict(scope["headers"]).get(b"content-length", b"")
             if not length.isdigit() or len(length) > 5 or int(length) > 8192:
                 await JSONResponse({"detail": "query_size"}, 413)(scope, receive, send)

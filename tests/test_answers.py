@@ -90,6 +90,19 @@ async def test_query_page_and_delete(
             2,
         }
         assert "complete_page_text" not in data["evidence"][0]
+        linked = await c.post(
+            atlas + "/query",
+            json={"question": "default profile interval; Burst interval", "answer_mode": "linked"},
+        )
+        assert [c["text"] for c in linked.json()["answer"]["claims"]] == [
+            "Drift · 240 ms",
+            "Burst · 40 ms",
+        ]
+        url = atlas + "/pages/2/regions"
+        geometry = await c.post(url, json={"terms": ["Burst"]})
+        assert geometry.json()[0]["kind"] == "match"
+        assert (await c.post(url, json={"terms": ["x"] * 7})).status_code == 422
+        assert (await c.post(url, content=b"x" * 8193)).status_code == 413
         assert (await c.get(atlas + "/pages/2")).content.startswith(b"\x89PNG")
         assert (await c.get(atlas + "/pages/4")).status_code == 404
         assert (await c.post(orion + "/query", json={"question": "Burst"})).json()["evidence"] == []

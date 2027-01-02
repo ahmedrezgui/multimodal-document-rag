@@ -13,7 +13,7 @@ from document_intelligence.retrieval import Hit, words
 from document_intelligence.tables import lookup
 from document_intelligence.vision import thumbnail
 
-type AnswerMode = Literal["none", "extract", "local", "lookup"]
+type AnswerMode = Literal["none", "extract", "local", "lookup", "linked"]
 type Status = Literal["supported", "insufficient", "conflicting"]
 STOP = frozenset(
     [
@@ -70,10 +70,16 @@ class Draft(BaseModel):
     status: Status
 
 
+class Claim(BaseModel):
+    text: str
+    citations: list[str]
+
+
 class Answer(BaseModel):
     status: Status
     text: str = ""
     citations: list[str] = Field(default_factory=list)
+    claims: list[Claim] = Field(default_factory=list)
 
 
 class Generator(Protocol):
@@ -148,6 +154,40 @@ class LocalGenerator:
         )
 
 
+MEASUREMENT = re.compile(
+    r"(?<!\w)([+\-]?(?:[.,\u066b]?\d+)(?:[.,\u066b]\d+)*)(?:[ \t]*"
+    r"(%|٪|°[CF]|km/h|m/s|[mµnkMGT]?(?:V|A|W|Wh|Hz|Pa|J|s|m|g|L)|cm|kg|h|min)(?!\w))?"
+)
+
+
+def quantities(text: str) -> set[tuple[str, str]]:
+    """Keep sign, decimal precision and recognized unit together."""
+    return set(MEASUREMENT.findall(text.replace("\u2212", "-")))
+
+
+def linked(question: str, hits: list[Hit]) -> Answer:
+    """Require a separately supported answer for each explicit subquestion."""
+    parts = [part.strip() for part in re.split("[;؛]", question)]
+    if not 2 <= len(parts) <= 3 or not all(parts):
+        return Answer(status="insufficient")
+    claims = []
+    for part in parts:
+        result = answer(part, hits, TableLookup())
+        if result.status != "supported":
+            if TableLookup().try_lookup(part, hits[:3]) is not None:
+                return Answer(status="insufficient")
+            result = answer(part, hits, Extract())
+        if result.status != "supported":
+            return Answer(status="insufficient")
+        claims.append(Claim(text=result.text, citations=result.citations))
+    return Answer(
+        status="supported",
+        text="\n".join(c.text for c in claims),
+        citations=list(dict.fromkeys(i for c in claims for i in c.citations)),
+        claims=claims,
+    )
+
+
 def answer(question: str, hits: list[Hit], generator: Generator) -> Answer:
     context = [hit.model_copy(update={"text": hit.text[:800]}) for hit in hits[:3]]
     abstain = Answer(status="insufficient")
@@ -170,6 +210,13 @@ def answer(question: str, hits: list[Hit], generator: Generator) -> Answer:
         return abstain
     cited = [h for h in context if h.id in citations]
     if all(h.source != "image" or h.text.strip() for h in cited):
+        # A resolved table explicitly binds its header unit to a specific row.
+        values = quantities(draft.answer)
+        observed = set().union(*(quantities(h.text) for h in cited))
+        if not values.issubset(observed):
+            resolved = TableLookup().try_lookup(question, context)
+            if resolved != draft:
+                return abstain
         # Lexical support is a conservative guard, not a proof of entailment.
         evidence_terms = set(words(" ".join(h.text for h in cited)))
         claims = set(words(draft.answer)) - STOP
