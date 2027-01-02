@@ -3,12 +3,34 @@ import { ArrowLeft, ChevronLeft, ChevronRight, FileText, Search, Trash2, ZoomIn,
 import { explainWarning, type DocumentSummary } from './api/documents'
 import { localModelsEnabled, methods, query, removeDocument, type Result } from './api/query'
 
-function Preview({ doc, page, navigate }: {
-  doc: DocumentSummary, page: number, navigate: (page: number) => void
+import { regions, type Region } from './api/regions'
+import { Inspector } from './Inspector'
+
+function Preview({ doc, page, navigate, question }: {
+  doc: DocumentSummary, page: number, navigate: (page: number) => void, question: string
 }) {
   const [zoom, setZoom] = useState(false)
   const [failed, setFailed] = useState(false)
   const warning = doc.warnings[page]
+  const [overlay, setOverlay] = useState<{ question: string, boxes: Region[] }>()
+  const boxes = overlay?.question === question ? overlay.boxes : undefined
+  const [loading, setLoading] = useState(false)
+  const [regionError, setRegionError] = useState(false)
+  const active = useRef<AbortController | null>(null)
+  useEffect(() => () => active.current?.abort(), [])
+  async function show() {
+    if (boxes) return setOverlay(undefined)
+    active.current = new AbortController()
+    setLoading(true)
+    setRegionError(false)
+    try {
+      setOverlay({ question, boxes: await regions(doc, page, question, active.current.signal) })
+    } catch {
+      setRegionError(true)
+    } finally {
+      setLoading(false)
+    }
+  }
   return (
     <section id="preview" tabIndex={-1} aria-label="Source preview" className="panel min-w-0 overflow-hidden">
       <div className="flex items-center justify-between gap-1 border-b border-line px-3 py-2 text-sm">
@@ -25,10 +47,24 @@ function Preview({ doc, page, navigate }: {
         </button>
       </div>
       {warning && <p className="bg-tint px-4 py-3 text-sm">{explainWarning(warning)}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-2 text-xs">
+        <button onClick={show} disabled={loading} aria-pressed={!!boxes} className="py-2 font-semibold text-brand">
+          {loading ? 'Locating…' : boxes ? 'Hide regions' : 'Show regions'}
+        </button>
+        <span className="text-muted" aria-live="polite">{regionError ? 'Unavailable. Retry shortly.' :
+          boxes ? `Words · ${boxes.filter(b => b.kind === 'match').length}   Images · ${boxes.filter(b => b.kind === 'image').length}`
+            : question ? 'Search words and embedded images' : 'Embedded images'}</span>
+      </div>
       <div className="max-h-[70vh] overflow-auto bg-slate-200 p-4">
         {failed ? <button className="action primary" onClick={() => setFailed(false)}>Retry page</button>
-          : <img src={`/api/documents/${doc.id}/pages/${page}`} onError={() => setFailed(true)}
-              alt={`${doc.name}, page ${page}`} className={`mx-auto bg-white shadow-md ${zoom ? 'w-[165%] max-w-none' : 'w-full'}`} />}
+          : <div className={`relative bg-white shadow-md ${zoom ? 'w-[165%]' : 'w-full'}`}>
+            <img src={`/api/documents/${doc.id}/pages/${page}`} onError={() => setFailed(true)}
+              alt={`${doc.name}, page ${page}`} className="block w-full" />
+            {boxes?.map((box, i) => <span key={i} aria-hidden="true" data-region={box.kind}
+              className={`pointer-events-none absolute ${box.kind === 'image' ? 'border-2 border-blue-600' : 'bg-amber-300/60 outline-2 outline-amber-500 mix-blend-multiply'}`}
+              style={{ left: `${box.left * 100}%`, top: `${box.top * 100}%`,
+                width: `${(box.right - box.left) * 100}%`, height: `${(box.bottom - box.top) * 100}%` }} />)}
+          </div>}
       </div>
     </section>
   )
@@ -42,10 +78,19 @@ function Findings({ result, page, navigate }: {
     <div className="mt-5 space-y-5 text-sm/6" aria-live="polite">
       {answer && <section className="rounded-xl border border-brand/15 bg-tint p-5">
         <h2 className="mb-2 font-semibold text-brand">Answer</h2>
-        <p className="wrap-anywhere text-base">{answer.status === 'supported' ? answer.text :
+        {answer.claims?.length ? answer.claims.map((claim, i) => (
+          <div key={i} className="mt-3 flex flex-wrap items-center gap-2">
+            <span dir="auto" className="mr-auto text-base wrap-anywhere">{claim.text}</span>
+            {claim.citations.map(id => {
+              const hit = evidence.find(item => item.id === id)!
+              return <button key={id} className="rounded-md bg-surface px-2 py-1 text-xs font-semibold text-brand"
+                onClick={() => navigate(hit.page)}>Page {hit.page}</button>
+            })}
+          </div>
+        )) : <p dir="auto" className="wrap-anywhere text-base">{answer.status === 'supported' ? answer.text :
           answer.status === 'conflicting' ? 'Sources disagree. Check the cited pages.' :
-          'Insufficient evidence for an answer. Try a more specific question.'}</p>
-        {answer.citations.map(id => {
+          'Insufficient evidence for an answer. Try a more specific question.'}</p>}
+        {!answer.claims?.length && answer.citations.map(id => {
           const hit = evidence.find(item => item.id === id)!
           return <button key={id} onClick={() => navigate(hit.page)}
             className="mt-3 mr-2 rounded-lg border border-brand/25 bg-surface px-3 py-1.5 font-semibold text-brand">
@@ -55,6 +100,7 @@ function Findings({ result, page, navigate }: {
         {answer.citations.some(id => evidence.some(hit => hit.id === id && hit.source !== 'text')) &&
           <p className="mt-3 text-xs text-muted">Model interpretation. Check the original image before relying on this answer.</p>}
       </section>}
+      <Inspector result={result} />
       <h2 className="font-semibold">Ranked evidence · {evidence.length}</h2>
       {!evidence.length && <p className="text-muted">No matching pages in this PDF.</p>}
       {evidence.map((hit, i) => (
@@ -64,7 +110,7 @@ function Findings({ result, page, navigate }: {
             <span>#{i + 1} · Page {hit.page}</span>
             <span className="text-muted">{{ text: 'Embedded text', image: 'Page image', ocr: 'Generated OCR' }[hit.source]}</span>
           </span>
-          <span className="mt-2 block wrap-anywhere whitespace-pre-wrap text-muted">
+          <span dir="auto" className="mt-2 block text-start wrap-anywhere whitespace-pre-wrap text-muted">
             {hit.text || 'Open the source image to inspect this evidence.'}
           </span>
         </button>
@@ -75,6 +121,7 @@ function Findings({ result, page, navigate }: {
 
 export function Reader({ doc, close }: { doc: DocumentSummary, close: () => void }) {
   const [page, setPage] = useState(1)
+  const [depth, setDepth] = useState(3)
   const [method, setMethod] = useState('bm25')
   const [mode, setMode] = useState('extract')
   const [enabled, setEnabled] = useState(false)
@@ -102,7 +149,7 @@ export function Reader({ doc, close }: { doc: DocumentSummary, close: () => void
     setResult(undefined)
     active.current = new AbortController()
     try {
-      const response = await query(doc, question.trim(), method, mode, active.current.signal)
+      const response = await query(doc, question.trim(), method, mode, active.current.signal, depth)
       setResult(response)
       const cited = response.evidence.find(hit => response.answer?.citations.includes(hit.id))
       setPage(cited?.page ?? response.evidence[0]?.page ?? 1)
@@ -135,7 +182,7 @@ export function Reader({ doc, close }: { doc: DocumentSummary, close: () => void
         <div className="min-w-0">
           <form className="panel space-y-4 p-5" onSubmit={event => { event.preventDefault(); void run() }}>
             <label className="block font-semibold" htmlFor="question">Search this document</label>
-            <input id="question" maxLength={500} placeholder="Enter a question or search terms" required
+            <input id="question" dir="auto" maxLength={500} placeholder="Enter a question or search terms" required
               className="w-full rounded-lg border border-line bg-canvas px-3 py-3 text-sm"
               value={question} disabled={busy} onChange={e => { setQuestion(e.target.value); setResult(undefined) }} />
             <div className="grid gap-3 text-sm sm:grid-cols-2">
@@ -143,7 +190,7 @@ export function Reader({ doc, close }: { doc: DocumentSummary, close: () => void
                 <select className="field" value={method} disabled={busy}
                   onChange={e => { setMethod(e.target.value); setResult(undefined) }}>
                   {Object.entries(methods).map(([id, label]) =>
-                    <option key={id} disabled={id !== 'bm25' && !enabled} value={id}>{label}</option>)}
+                    <option key={id} disabled={!['bm25', 'lines', 'coverage'].includes(id) && !enabled} value={id}>{label}</option>)}
                 </select>
               </label>
               <label>Answer style
@@ -151,13 +198,21 @@ export function Reader({ doc, close }: { doc: DocumentSummary, close: () => void
                   onChange={e => { setMode(e.target.value); setResult(undefined) }}>
                   <option value="extract">Exact excerpt</option>
                   <option value="lookup">Table lookup</option>
+                  <option value="linked">Linked answers</option>
                   <option value="none">Evidence only</option>
                   <option disabled={!enabled} value="local">Local · table or Qwen</option>
                 </select>
               </label>
             </div>
+            <label className="flex items-center justify-between gap-2 text-sm">Result limit
+              <select value={depth} disabled={busy} className="rounded-lg border border-line bg-surface px-3 py-2"
+                onChange={e => { setDepth(Number(e.target.value)); setResult(undefined) }}>
+                {[1, 2, 3, 5, 10].map(k => <option key={k} value={k}>{k} {k === 1 ? 'page' : 'pages'}</option>)}
+              </select>
+            </label>
             <p className="text-xs/5 text-muted">
-              {mode === 'lookup' ? 'Ask for a named row and measurement, such as “Burst interval”. Requires a two-column table with a unit in the header.'
+              {mode === 'linked' ? 'Separate two or three questions with a semicolon. Each needs support in the first three results.'
+                : mode === 'lookup' ? 'Ask for a named row and measurement, such as “Burst interval”. Requires a two-column table with a unit in the header.'
                 : enabled ? 'Local answers check simple tables before using Ollama. Verify the cited pages.'
                 : 'Local models are off. Use keywords for exact excerpts.'}
             </p>
@@ -168,7 +223,8 @@ export function Reader({ doc, close }: { doc: DocumentSummary, close: () => void
           {error && <p className="mt-4 text-error" role="alert">{error}</p>}
           {result && <Findings result={result} page={page} navigate={navigate} />}
         </div>
-        <Preview key={page} doc={doc} page={page} navigate={navigate} />
+        <Preview key={page} doc={doc} page={page} navigate={navigate}
+          question={result ? question : ''} />
       </div>
     </>
   )

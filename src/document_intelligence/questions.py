@@ -1,6 +1,7 @@
 """Document-scoped search, page rendering and explicit deletion."""
 
 import asyncio
+from time import perf_counter
 from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Path, Response
@@ -45,26 +46,51 @@ class RegionRequest(BaseModel):
     )
 
 
+class Trace(BaseModel):
+    prepare_ms: float
+    rank_ms: float
+    answer_ms: float
+    spans: int
+    pages: int
+    tokens: int
+
+
 class Result(BaseModel):
+    trace: Trace
     document_id: str
     evidence: list[Hit]
     answer: Answer | None
 
 
 def ask(store: Registry, doc_id: str, query: Query) -> Result:
+    start = perf_counter()
     search = Search(store, doc_id, query.method)
+    prepared = perf_counter()
     hits = search.query(query.question, query.k)
+    ranked = perf_counter()
+    tokens = search.models.tokens if search.models else 0
     response = None
     if query.answer_mode == "linked":
         response = linked(query.question, hits)
     elif query.answer_mode != "none":
         generator: Generator = Extract()
         if query.answer_mode == "local":
-            generator = LocalGenerator(LocalModels(), store, doc_id)
+            generation = LocalModels()
+            generator = LocalGenerator(generation, store, doc_id)
         elif query.answer_mode == "lookup":
             generator = TableLookup()
         response = answer(query.question, hits, generator)
-    return Result(document_id=doc_id, evidence=hits, answer=response)
+        if query.answer_mode == "local":
+            tokens += generation.tokens
+    trace = Trace(
+        prepare_ms=(prepared - start) * 1000,
+        rank_ms=(ranked - prepared) * 1000,
+        answer_ms=(perf_counter() - ranked) * 1000 if response else 0,
+        spans=len(search.index.spans),
+        pages=len(search.index.doc.pages),
+        tokens=tokens,
+    )
+    return Result(document_id=doc_id, evidence=hits, answer=response, trace=trace)
 
 
 def question_routes(store: Registry, settings: Settings) -> APIRouter:
