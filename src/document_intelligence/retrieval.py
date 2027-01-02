@@ -72,7 +72,29 @@ def rerank(question: str, hits: list[Hit]) -> list[Hit]:
     return sorted(hits, key=key, reverse=True)
 
 
-class Index:
+class BM25:
+    def __init__(self, spans: list[Hit]) -> None:
+        self.spans = spans
+        self.counts = [Counter(words(h.text)) for h in self.spans]
+        self.df = Counter(term for row in self.counts for term in row)
+        self.average = sum(row.total() for row in self.counts) / max(1, len(self.counts)) or 1
+
+    def sparse(self, question: str) -> list[Hit]:
+        n = len(self.spans)
+        terms = dict.fromkeys(words(question))
+        scores = []
+        for hit, row in zip(self.spans, self.counts, strict=True):
+            norm = 1.2 * (0.25 + 0.75 * row.total() / self.average)
+            score = sum(
+                math.log((n + 1) / (self.df[t] + 0.5)) * row[t] * 2.2 / (row[t] + norm)
+                for t in terms
+                if t in row
+            )
+            scores.append(hit.model_copy(update={"score": score}))
+        return scores
+
+
+class Index(BM25):
     def __init__(
         self, doc: Document, readings: list[Hit] | None = None, *, passages: list[Hit] | None = None
     ) -> None:
@@ -92,9 +114,7 @@ class Index:
             ]
         )
         self.spans.extend(h for h in readings or [] if h.text.strip())
-        self.counts = [Counter(words(h.text)) for h in self.spans]
-        self.df = Counter(term for row in self.counts for term in row)
-        self.average = sum(row.total() for row in self.counts) / max(1, len(self.counts)) or 1
+        super().__init__(self.spans)
         self.vectors: list[list[float]] = []
 
     def prepare(self, models: LocalModels, store: Registry | None = None) -> None:
@@ -113,20 +133,6 @@ class Index:
             store.save_feature(
                 self.doc.id, slot, key, Vectors(embeddings=self.vectors).model_dump_json()
             )
-
-    def sparse(self, question: str) -> list[Hit]:
-        n = len(self.spans)
-        terms = dict.fromkeys(words(question))
-        scores = []
-        for hit, row in zip(self.spans, self.counts, strict=True):
-            norm = 1.2 * (0.25 + 0.75 * row.total() / self.average)
-            score = sum(
-                math.log((n + 1) / (self.df[t] + 0.5)) * row[t] * 2.2 / (row[t] + norm)
-                for t in terms
-                if t in row
-            )
-            scores.append(hit.model_copy(update={"score": score}))
-        return scores
 
     def search(
         self, question: str, method: Method, k: int, models: LocalModels | None = None

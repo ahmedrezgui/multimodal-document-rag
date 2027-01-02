@@ -1,5 +1,6 @@
 """Transactional local storage for originals, derived text and provenance."""
 
+import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
@@ -94,6 +95,21 @@ class Registry:
         with self._connection() as db:
             row = db.execute("SELECT evidence FROM documents WHERE id=?", (document_id,)).fetchone()
             return Document.model_validate_json(row[0]) if row else None
+
+    def selected(self, ids: list[str]) -> list[Document]:
+        """Take one SQLite snapshot, without loading original PDF bytes."""
+        if not 2 <= len(ids) <= 5 or len(set(ids)) != len(ids):
+            raise IngestionError("invalid_selection")
+        with self._connection() as db:
+            rows = db.execute(
+                "SELECT evidence FROM documents "
+                "WHERE id IN (SELECT value FROM json_each(?)) ORDER BY id",
+                (json.dumps(ids),),
+            )
+            docs = [Document.model_validate_json(row[0]) for row in rows]
+        if len(docs) != len(ids):
+            raise IngestionError("document_not_found")
+        return docs
 
     def original(self, document_id: str) -> bytes | None:
         with self._connection() as db:

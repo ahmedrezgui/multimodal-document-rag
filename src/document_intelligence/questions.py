@@ -17,6 +17,7 @@ from document_intelligence.answers import (
     answer,
     linked,
 )
+from document_intelligence.collection import ScopedHit, Selection, collect
 from document_intelligence.config import Settings
 from document_intelligence.ingestion import IngestionError
 from document_intelligence.local import LocalModels, ModelError
@@ -84,6 +85,21 @@ def question_routes(store: Registry, settings: Settings) -> APIRouter:
                 return await run_in_threadpool(ask, store, doc_id, request)
             except ModelError as exc:
                 raise HTTPException(503, str(exc)) from exc
+            except IngestionError as exc:
+                raise HTTPException(
+                    404 if str(exc) == "document_not_found" else 422, str(exc)
+                ) from exc
+            except StorageError as exc:
+                raise HTTPException(503, "storage_unavailable") from exc
+
+    @router.post("/collection/query")
+    async def collection(request: Selection, response: Response) -> list[ScopedHit]:
+        if compute.locked():
+            raise HTTPException(429, "busy")
+        response.headers.update(PRIVATE)
+        async with compute:
+            try:
+                return await run_in_threadpool(collect, store, request)
             except IngestionError as exc:
                 raise HTTPException(
                     404 if str(exc) == "document_not_found" else 422, str(exc)

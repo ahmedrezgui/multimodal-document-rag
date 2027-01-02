@@ -5,6 +5,9 @@ import json
 import sys
 from pathlib import Path
 
+from pydantic import ValidationError
+
+from document_intelligence.collection import Selection, collect
 from document_intelligence.config import Settings
 from document_intelligence.ingestion import MAX_BYTES, IngestionError
 from document_intelligence.local import ModelError
@@ -24,6 +27,12 @@ def run(args: argparse.Namespace, registry: Registry) -> object:
     if args.command == "index":
         index = Search(registry, args.document_id, "dense").index
         return {"id": args.document_id, "vectors": len(index.vectors)}
+    if args.command == "collection":
+        try:
+            scope = Selection(question=args.question, document_ids=args.ids, k=args.k)
+        except ValidationError as exc:
+            raise IngestionError("invalid_selection") from exc
+        return [hit.model_dump() for hit in collect(registry, scope)]
     if args.command == "query":
         hits = Search(registry, args.document_id, args.method).query(args.question, args.k)
         return [hit.model_dump() for hit in hits]
@@ -42,6 +51,10 @@ def main() -> int:
     commands = parser.add_subparsers(required=True, dest="command")
     commands.add_parser("ingest").add_argument("pdf", type=Path)
     commands.add_parser("index").add_argument("document_id")
+    collection = commands.add_parser("collection")
+    collection.add_argument("question")
+    collection.add_argument("ids", nargs="+")
+    collection.add_argument("-k", type=int, choices=range(1, 11), default=5)
     query = commands.add_parser("query")
     query.add_argument("document_id")
     query.add_argument("question")
