@@ -34,6 +34,7 @@ function isSummary(value: unknown): value is DocumentSummary {
 
 const messages = new Map([
   ['busy', 'Another import is running. Try again in a moment.'],
+  ['read_only', 'This workspace is read-only.'],
   ['too_large', 'Choose a PDF up to 8 MiB.'],
   ['encrypted', 'Choose an unencrypted PDF.'],
   ['invalid_name', 'Use a shorter file name ending in .pdf.'],

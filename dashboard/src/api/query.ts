@@ -42,9 +42,11 @@ export interface Result {
   }
 }
 
-export async function localModelsEnabled() {
-  const response = await fetch('/api/options', { signal: AbortSignal.timeout(5000) })
-  return response.ok && (await response.json())?.local_models === true
+export async function workspaceOptions() {
+  const response = await fetch('/api/options', { signal: AbortSignal.timeout(5000), cache: 'no-store' })
+  if (!response.ok) throw new Error('Workspace options unavailable')
+  const data = await response.json()
+  return { localModels: data?.local_models === true, readOnly: data?.read_only === true }
 }
 
 export function validateResult(data: unknown, doc: DocumentSummary): Result {

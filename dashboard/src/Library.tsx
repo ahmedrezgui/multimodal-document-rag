@@ -37,7 +37,7 @@ function DocumentRow({ doc, open, selected, onSelect, disabled }: {
   )
 }
 
-export function Library({ open }: Props) {
+export function Library({ open, readOnly = false }: Props & { readOnly?: boolean }) {
   const [documents, setDocuments] = useState<DocumentSummary[]>([])
   const [refresh, setRefresh] = useState(0)
   const [state, setState] = useState<'loading' | 'ready' | 'failed' | 'uploading'>('loading')
@@ -61,7 +61,7 @@ export function Library({ open }: Props) {
   }, [refresh])
 
   async function importFiles(files: File[]) {
-    if (!files.length || state !== 'ready') return
+    if (readOnly || !files.length || state !== 'ready') return
     if (files.length > 5) return setError('Select up to five PDFs per batch.')
     setSelection([])
     setState('uploading')
@@ -89,7 +89,7 @@ export function Library({ open }: Props) {
   }
 
   const busy = state === 'uploading'
-  const importButton = (
+  const importButton = readOnly ? <span className="text-sm font-medium text-muted">Read-only</span> : (
     <button className="action primary disabled:opacity-70" disabled={busy}
       onClick={() => input.current?.click()}>
       <Upload size={17} /> {busy ? progress : 'Import PDF'}
@@ -145,7 +145,7 @@ export function Library({ open }: Props) {
           <div className="flex min-h-100 grow flex-col items-center justify-center px-6 py-7 text-center">
             <img src="/library.svg" alt="" width="252" height="161" className="mb-4" />
             <h3 className="text-xl font-semibold tracking-tight">No documents yet</h3>
-            <p className="mt-2 mb-5 text-sm/6 text-muted">Drop up to five PDFs here. Each can contain up to 100 pages and 8 MiB.</p>
+            {!readOnly && <p className="mt-2 mb-5 text-sm/6 text-muted">Drop up to five PDFs here. Each can contain up to 100 pages and 8 MiB.</p>}
             {importButton}
             <a href="#guide" className="mt-4 text-sm font-medium text-brand hover:underline">View workspace guide</a>
           </div>

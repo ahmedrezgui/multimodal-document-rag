@@ -31,7 +31,7 @@ async def read_pdf(request: Request) -> bytes:
     return bytes(data)
 
 
-def document_routes(registry: Registry) -> APIRouter:
+def document_routes(registry: Registry, *, read_only: bool = False) -> APIRouter:
     router = APIRouter(prefix="/api/documents")
     upload_slot = asyncio.Lock()
 
@@ -60,6 +60,8 @@ def document_routes(registry: Registry) -> APIRouter:
     ) -> Summary:
         """Import one raw PDF. The optional display name is percent-encoded UTF-8."""
         response.headers["Cache-Control"] = "no-store"
+        if read_only:
+            raise HTTPException(403, "read_only")
         if request.headers.get("sec-fetch-site") == "cross-site":
             raise HTTPException(403, "cross_site")
         if upload_slot.locked():

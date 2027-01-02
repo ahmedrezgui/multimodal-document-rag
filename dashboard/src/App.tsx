@@ -3,6 +3,7 @@ import {
   ArrowLeft, BookOpen, ChartColumn, LayoutGrid, Monitor, Moon, ShieldCheck, Sun,
 } from 'lucide-react'
 import { Library } from './Library'
+import { workspaceOptions } from './api/query'
 import { Connection } from './Connection'
 import { Reader } from './Reader'
 import { Experiments } from './Experiments'
@@ -53,12 +54,15 @@ function Header({ view }: { view: string }) {
 
 function Workspace() {
   const [source, setSource] = useState<{ doc: DocumentSummary, page: number }>()
-  if (source) return <Reader doc={source.doc} initialPage={source.page} close={() => setSource(undefined)} />
+  const [options, setOptions] = useState({ localModels: false, readOnly: false })
+  useEffect(() => { workspaceOptions().then(setOptions).catch(() => {}) }, [])
+  if (source) return <Reader doc={source.doc} initialPage={source.page} options={options}
+    close={() => setSource(undefined)} />
   return (
     <>
     <h1 className="mb-7 text-3xl font-semibold tracking-tight">Document workspace</h1>
     <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
-      <Library open={(doc, page = 1) => setSource({ doc, page })} />
+      <Library readOnly={options.readOnly} open={(doc, page = 1) => setSource({ doc, page })} />
       <aside className="flex flex-col gap-5">
         <Connection />
         <section className="flex gap-3 rounded-2xl border border-brand/15 bg-tint p-6">

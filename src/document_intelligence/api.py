@@ -16,6 +16,7 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from document_intelligence.config import Environment, Settings
 from document_intelligence.documents import document_routes
+from document_intelligence.operations import Traffic, Workspace
 from document_intelligence.questions import question_routes
 from document_intelligence.registry import Registry
 
@@ -66,11 +67,18 @@ def create_app() -> FastAPI:
     async def invalid_request(_: Request, __: RequestValidationError) -> JSONResponse:
         return JSONResponse({"detail": "invalid_request"}, 422)
 
+    traffic = Traffic()
     app.add_middleware(QueryLimit)
+    app.add_middleware(Workspace, settings=settings, traffic=traffic)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1"])
     store = Registry(settings.storage_dir)
-    app.include_router(document_routes(store))
+    app.include_router(document_routes(store, read_only=settings.read_only))
     app.include_router(question_routes(store, settings))
+
+    @app.get("/api/metrics")
+    async def metrics(response: Response) -> dict:
+        response.headers["Cache-Control"] = "no-store"
+        return traffic.report()
 
     @app.get("/api/health")
     async def check_health(response: Response) -> Health:

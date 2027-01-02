@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, ChevronLeft, ChevronRight, FileText, Search, Trash2, ZoomIn, ZoomOut } from 'lucide-react'
 import { explainWarning, type DocumentSummary } from './api/documents'
-import { localModelsEnabled, methods, query, removeDocument, type Result } from './api/query'
+import { methods, query, removeDocument, type Result } from './api/query'
 
 import { regions, type Region } from './api/regions'
 import { Inspector } from './Inspector'
@@ -119,14 +119,15 @@ function Findings({ result, page, navigate }: {
   )
 }
 
-export function Reader({ doc, close, initialPage = 1 }: {
+export function Reader({ doc, close, initialPage = 1, options }: {
   doc: DocumentSummary, close: () => void, initialPage?: number
+  options: { readOnly: boolean, localModels: boolean }
 }) {
   const [page, setPage] = useState(initialPage)
   const [depth, setDepth] = useState(3)
   const [method, setMethod] = useState('bm25')
   const [mode, setMode] = useState('extract')
-  const [enabled, setEnabled] = useState(false)
+  const enabled = options.localModels
   const [question, setQuestion] = useState('')
   const [result, setResult] = useState<Result>()
   const [busy, setBusy] = useState(false)
@@ -134,7 +135,7 @@ export function Reader({ doc, close, initialPage = 1 }: {
   const active = useRef<AbortController | null>(null)
 
   useEffect(() => {
-    localModelsEnabled().then(setEnabled).catch(() => setEnabled(false))
+
     return () => active.current?.abort()
   }, [])
 
@@ -177,8 +178,9 @@ export function Reader({ doc, close, initialPage = 1 }: {
       <div className="mb-5 flex items-center gap-4">
         <button className="action panel" onClick={close}><ArrowLeft size={16} /> Library</button>
         <h1 className="min-w-0 truncate text-xl font-semibold">{doc.name}</h1>
-        <button className="action ml-auto text-muted hover:text-error" aria-label="Delete PDF"
-          disabled={busy} onClick={remove}><Trash2 size={18} /></button>
+        {options.readOnly ? <span className="ml-auto text-sm text-muted">Read-only</span> :
+          <button className="action ml-auto text-muted hover:text-error" aria-label="Delete PDF"
+            disabled={busy} onClick={remove}><Trash2 size={18} /></button>}
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="min-w-0">

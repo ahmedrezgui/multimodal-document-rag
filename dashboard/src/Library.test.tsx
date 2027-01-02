@@ -43,6 +43,13 @@ it('disables concurrent imports and reports a rejected PDF without exposing raw 
   expect(screen.getByRole('button', { name: 'Import PDF' })).toBeEnabled()
 })
 
+it('hides import in read-only workspaces', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json([doc])))
+  render(<Library readOnly />)
+  expect(await screen.findByText('Read-only')).toBeVisible()
+  expect(screen.queryByRole('button', { name: 'Import PDF' })).not.toBeInTheDocument()
+})
+
 it('refuses oversized files before upload', async () => {
   const user = userEvent.setup()
   const fetch = vi.fn().mockResolvedValueOnce(Response.json([]))

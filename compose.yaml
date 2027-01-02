@@ -1,6 +1,9 @@
 services:
   api:
     build: .
+    environment:
+      - DI_WORKSPACE_PASSWORD
+      - DI_READ_ONLY
     volumes:
       - library:/var/lib/folio
     read_only: true

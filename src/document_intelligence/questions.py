@@ -99,7 +99,7 @@ def question_routes(store: Registry, settings: Settings) -> APIRouter:
 
     @router.get("/options")
     def options() -> dict[str, bool]:
-        return {"local_models": settings.local_models}
+        return {"local_models": settings.local_models, "read_only": settings.read_only}
 
     @router.post("/documents/{doc_id}/query")
     async def query(doc_id: DocumentId, request: Query, response: Response) -> Result:
@@ -163,6 +163,8 @@ def question_routes(store: Registry, settings: Settings) -> APIRouter:
 
     @router.delete("/documents/{doc_id}", status_code=204)
     def delete(doc_id: DocumentId) -> Response:
+        if settings.read_only:
+            raise HTTPException(403, "read_only")
         try:
             if not store.delete(doc_id):
                 raise HTTPException(404, "document_not_found")
