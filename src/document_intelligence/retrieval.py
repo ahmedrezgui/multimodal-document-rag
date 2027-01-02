@@ -73,18 +73,24 @@ def rerank(question: str, hits: list[Hit]) -> list[Hit]:
 
 
 class Index:
-    def __init__(self, doc: Document, readings: list[Hit] | None = None) -> None:
+    def __init__(
+        self, doc: Document, readings: list[Hit] | None = None, *, passages: list[Hit] | None = None
+    ) -> None:
         self.doc = doc
-        self.spans = [
-            Hit(
-                id=c.id,
-                page=p.number,
-                text=p.text[c.start : c.end],
-                complete_page_text=c.start == 0 and c.end == len(p.text) and len(p.text) <= 800,
-            )
-            for p in doc.pages
-            for c in p.chunks
-        ]
+        self.spans = (
+            passages
+            if passages is not None
+            else [
+                Hit(
+                    id=c.id,
+                    page=p.number,
+                    text=p.text[c.start : c.end],
+                    complete_page_text=c.start == 0 and c.end == len(p.text) and len(p.text) <= 800,
+                )
+                for p in doc.pages
+                for c in p.chunks
+            ]
+        )
         self.spans.extend(h for h in readings or [] if h.text.strip())
         self.counts = [Counter(words(h.text)) for h in self.spans]
         self.df = Counter(term for row in self.counts for term in row)

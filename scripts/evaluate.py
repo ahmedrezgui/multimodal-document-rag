@@ -22,7 +22,7 @@ from document_intelligence.energy import prepare_energy
 from document_intelligence.local import LocalModels
 from document_intelligence.metrics import page_metrics
 from document_intelligence.registry import Registry
-from document_intelligence.search import MODES, Search
+from document_intelligence.search import CPU_MODES, MODES, Search
 
 ROOT = Path(__file__).resolve().parents[1]
 ENERGY_SPLITS = {"energy-dev": "development", "energy-test": "held-out"}
@@ -123,6 +123,7 @@ def run(
     split: str,
     hardware_pdf: Path,
     energy_dir: Path,
+    depth: int = 2,
 ) -> None:
     metadata, labels, questions = prepare(folder, split, hardware_pdf, energy_dir)
     store = Registry(folder)
@@ -153,13 +154,13 @@ def run(
         ).hexdigest(),
         "seed": 42,
         "methods": methods,
-        "top_k": 2,
+        "top_k": depth,
         "chunk_chars": 800,
         "model_digests": {},
         "builds": [],
         "rows": rows,
     }
-    if any(method != "bm25" for method in methods):
+    if any(method not in CPU_MODES for method in methods):
         report["ollama"] = LocalModels().call("version")["version"]
     output.parent.mkdir(parents=True, exist_ok=True)
     for mode in methods:
@@ -183,7 +184,7 @@ def run(
                 if search.models:
                     search.models = LocalModels()
                 start = perf_counter()
-                hits = search.query(q["question"], 2)
+                hits = search.query(q["question"], depth)
                 pages = [h.page for h in hits]
                 row = {
                     "id": q["id"],
@@ -243,13 +244,27 @@ if __name__ == "__main__":
     )
     cli.add_argument("--hardware-pdf", type=Path, default=ROOT / "data/hardware-v2/uno.pdf")
     cli.add_argument("--energy-dir", type=Path, default=ROOT / "data/energy-v3")
+    suites.add_argument(
+        "--coverage", action="store_true", help="Compare CPU passage and coverage methods"
+    )
     cli.add_argument("--output", type=Path)
     args = cli.parse_args()
-    destination = args.output or ROOT / "reports/generated" / f"{args.split}.json"
+    suffix = "-coverage" if args.coverage else ""
+    destination = args.output or ROOT / "reports/generated" / f"{args.split}{suffix}.json"
     methods = ("bm25",)
     if args.text:
         methods = ("bm25", "dense", "hybrid", "reranked")
+    elif args.coverage:
+        methods = CPU_MODES
     elif args.full:
         methods = MODES
     with TemporaryDirectory() as temp:
-        run(destination, methods, Path(temp), args.split, args.hardware_pdf, args.energy_dir)
+        run(
+            destination,
+            methods,
+            Path(temp),
+            args.split,
+            args.hardware_pdf,
+            args.energy_dir,
+            5 if args.coverage else 2,
+        )

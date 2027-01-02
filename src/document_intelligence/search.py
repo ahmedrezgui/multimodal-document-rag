@@ -2,14 +2,16 @@
 
 from typing import Literal
 
+from document_intelligence.coverage import complementary, passages
 from document_intelligence.ingestion import IngestionError
 from document_intelligence.local import LocalModels
 from document_intelligence.registry import Registry
 from document_intelligence.retrieval import Hit, Index, Method, fuse
 from document_intelligence.vision import transcribe, visual
 
-type Mode = Method | Literal["ocr", "visual", "multimodal"]
-MODES = ("bm25", "dense", "hybrid", "reranked", "ocr", "visual", "multimodal")
+type Mode = Method | Literal["ocr", "visual", "multimodal", "coverage", "lines"]
+CPU_MODES = ("bm25", "lines", "coverage")
+MODES = (*CPU_MODES, "dense", "hybrid", "reranked", "ocr", "visual", "multimodal")
 
 
 class Search:
@@ -19,9 +21,11 @@ class Search:
             raise IngestionError("document_not_found")
         self.store = store
         self.mode = mode
-        self.models = None if mode == "bm25" else LocalModels()
+        self.models = None if mode in CPU_MODES else LocalModels()
         readings = transcribe(doc, store, self.models) if mode == "ocr" and self.models else []
-        self.index = Index(doc, readings)
+        self.index = Index(
+            doc, readings, passages=passages(doc) if mode in {"lines", "coverage"} else None
+        )
         if self.models and mode not in {"ocr", "visual", "multimodal"}:
             self.index.prepare(self.models, store)
 
@@ -33,5 +37,7 @@ class Search:
             if self.mode == "multimodal":
                 return fuse(pixels, self.index.search(question, "bm25", 6))[:k]
             return pixels[:k]
-        method = "bm25" if self.mode == "ocr" else self.mode
+        if self.mode == "coverage":
+            return complementary(self.index, question, k)
+        method = "bm25" if self.mode in {"ocr", "lines"} else self.mode
         return self.index.search(question, method, k, self.models)
