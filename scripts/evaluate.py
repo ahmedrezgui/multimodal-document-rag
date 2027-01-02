@@ -250,15 +250,22 @@ if __name__ == "__main__":
     suites.add_argument(
         "--multilingual", action="store_true", help="Compare MiniLM and Qwen3 against BM25"
     )
+    suites.add_argument(
+        "--listwise", action="store_true", help="Rerank the first four BM25 hits locally"
+    )
     cli.add_argument("--output", type=Path)
     args = cli.parse_args()
-    suffix = "-coverage" if args.coverage else "-multilingual" if args.multilingual else ""
+    suffix = next(
+        ("-" + key for key in ("coverage", "multilingual", "listwise") if getattr(args, key)), ""
+    )
     destination = args.output or ROOT / "reports/generated" / f"{args.split}{suffix}.json"
     methods = ("bm25",)
     if args.text:
         methods = ("bm25", "dense", "hybrid", "reranked")
     elif args.coverage:
         methods = CPU_MODES
+    elif args.listwise:
+        methods = ("bm25", "listwise")
     elif args.full:
         methods = STANDARD_MODES
     elif args.multilingual:
