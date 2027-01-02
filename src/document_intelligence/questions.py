@@ -20,7 +20,7 @@ from document_intelligence.config import Settings
 from document_intelligence.ingestion import IngestionError
 from document_intelligence.local import LocalModels, ModelError
 from document_intelligence.registry import Registry, StorageError
-from document_intelligence.render import render
+from document_intelligence.render import Region, locate, render
 from document_intelligence.retrieval import Hit
 from document_intelligence.search import Mode, Search
 
@@ -34,6 +34,13 @@ class Query(BaseModel):
     method: Mode = "bm25"
     k: int = Field(default=3, ge=1, le=10)
     answer_mode: AnswerMode = "extract"
+
+
+class RegionRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    terms: list[Annotated[str, StringConstraints(min_length=1, max_length=64)]] = Field(
+        max_length=6
+    )
 
 
 class Result(BaseModel):
@@ -93,6 +100,21 @@ def question_routes(store: Registry, settings: Settings) -> APIRouter:
             except StorageError as exc:
                 raise HTTPException(503, "storage_unavailable") from exc
         return Response(image, media_type="image/png", headers=PRIVATE)
+
+    @router.post("/documents/{doc_id}/pages/{number}/regions")
+    async def page_regions(
+        doc_id: DocumentId, number: int, request: RegionRequest, response: Response
+    ) -> list[Region]:
+        response.headers.update(PRIVATE)
+        if compute.locked():
+            raise HTTPException(429, "busy")
+        async with compute:
+            try:
+                return await run_in_threadpool(locate, store, doc_id, number, request.terms)
+            except IngestionError as exc:
+                raise HTTPException(404 if str(exc) == "page_not_found" else 422, str(exc)) from exc
+            except StorageError as exc:
+                raise HTTPException(503, "storage_unavailable") from exc
 
     @router.delete("/documents/{doc_id}", status_code=204)
     def delete(doc_id: DocumentId) -> Response:
