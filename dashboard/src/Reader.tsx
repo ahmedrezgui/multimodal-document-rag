@@ -119,8 +119,10 @@ function Findings({ result, page, navigate }: {
   )
 }
 
-export function Reader({ doc, close }: { doc: DocumentSummary, close: () => void }) {
-  const [page, setPage] = useState(1)
+export function Reader({ doc, close, initialPage = 1 }: {
+  doc: DocumentSummary, close: () => void, initialPage?: number
+}) {
+  const [page, setPage] = useState(initialPage)
   const [depth, setDepth] = useState(3)
   const [method, setMethod] = useState('bm25')
   const [mode, setMode] = useState('extract')

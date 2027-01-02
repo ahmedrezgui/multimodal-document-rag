@@ -101,6 +101,22 @@ test('imports a real PDF, persists page warnings and deduplicates', async ({ pag
   await expect(page.getByText('No documents yet')).toBeVisible()
 })
 
+test('searches a batch and opens a result in its source document', async ({ page }, info) => {
+  const corpus = info.outputPath('batch')
+  execFileSync('uv', ['run', '--locked', 'python', '../scripts/build_corpus.py', '--output', corpus])
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Import PDF' })).toBeVisible()
+  await page.getByLabel('Choose PDF').setInputFiles(['atlas.pdf', 'orion.pdf'].map(f => join(corpus, f)))
+  await page.getByLabel('Select atlas.pdf').check()
+  await page.getByLabel('Select orion.pdf').check()
+  await page.getByLabel('Search selected PDFs').fill('Burst Orion')
+  await page.getByRole('button', { name: 'Search 2 PDFs' }).click()
+  await expect(page.getByText('orion.pdf · Page 1')).toBeVisible()
+  await page.screenshot({ path: info.outputPath('collection.png'), fullPage: true })
+  await page.getByText('atlas.pdf · Page 2').click()
+  await expect(page.getByAltText('atlas.pdf, page 2')).toBeVisible()
+})
+
 test('switches between recorded evaluation splits', async ({ page }, info) => {
   await page.goto('/#results')
   await expect(page.getByRole('row')).toHaveCount(7)

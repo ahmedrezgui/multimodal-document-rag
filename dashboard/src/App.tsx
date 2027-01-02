@@ -52,13 +52,13 @@ function Header({ view }: { view: string }) {
 }
 
 function Workspace() {
-  const [doc, setDoc] = useState<DocumentSummary>()
-  if (doc) return <Reader doc={doc} close={() => setDoc(undefined)} />
+  const [source, setSource] = useState<{ doc: DocumentSummary, page: number }>()
+  if (source) return <Reader doc={source.doc} initialPage={source.page} close={() => setSource(undefined)} />
   return (
     <>
     <h1 className="mb-7 text-3xl font-semibold tracking-tight">Document workspace</h1>
     <div className="grid gap-6 lg:grid-cols-[1fr_21rem]">
-      <Library open={setDoc} />
+      <Library open={(doc, page = 1) => setSource({ doc, page })} />
       <aside className="flex flex-col gap-5">
         <Connection />
         <section className="flex gap-3 rounded-2xl border border-brand/15 bg-tint p-6">
@@ -85,6 +85,12 @@ function Guide() {
         and extracts embedded text locally. Open a PDF to search. Select an evidence card
         or citation to inspect the original page. Exact excerpts require every content word
         on one line. Optional local models support semantic retrieval and generated answers.
+      </p>
+      <p>
+        Select two to five PDFs in the library to search their embedded text together.
+        Open a result to jump to its page. Show regions marks matching words and embedded images.
+        The retrieval inspector shows server timings. For multiple answers, select Linked answers
+        and separate each question with a semicolon.
       </p>
       <p>
         Expand a document to see page warnings and its ID. Image-only pages need visual review.
