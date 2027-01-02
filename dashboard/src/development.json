@@ -1,0 +1,1021 @@
+{
+  "energy-dev-coverage": {
+    "commit": "312f0cdb861e58123634246807d76143c570ba04",
+    "utc": "2027-01-02T13:01:56.558117+00:00",
+    "os": "Windows",
+    "python": "3.12.8",
+    "versions": {
+      "pypdf": "7.4.2",
+      "pypdfium2": "5.16.1",
+      "pillow": "13.0.0",
+      "document-intelligence": "0.1.0"
+    },
+    "methods": [
+      "bm25",
+      "lines",
+      "coverage"
+    ],
+    "top_k": 5,
+    "seed": 42,
+    "chunk_chars": 800,
+    "model_digests": {},
+    "builds": [
+      {
+        "document": "sdes",
+        "mode": "bm25",
+        "ms": 3.9517,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "bm25",
+        "ms": 5.8802,
+        "tokens": 0
+      },
+      {
+        "document": "sdes",
+        "mode": "lines",
+        "ms": 2.7674,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "lines",
+        "ms": 5.6912,
+        "tokens": 0
+      },
+      {
+        "document": "sdes",
+        "mode": "coverage",
+        "ms": 3.1125,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "coverage",
+        "ms": 8.2202,
+        "tokens": 0
+      }
+    ],
+    "digest": "1c6caf9d23896cfbd1115789ec2882c83781631e137ab32204eb082bdcf6732e",
+    "ingestion_ms": {
+      "sdes": 925.4804,
+      "irena": 4390.9682
+    },
+    "summary": [
+      {
+        "language": "ar",
+        "method": "bm25",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.8929,
+        "mrr": 0.8036,
+        "ndcg": 0.8087,
+        "complete": [
+          17,
+          24,
+          25,
+          28,
+          28
+        ],
+        "cross": [
+          0,
+          0,
+          1,
+          2,
+          2
+        ],
+        "cross_total": 2,
+        "median": 0.5469999999999999,
+        "p95": 0.9166
+      },
+      {
+        "language": "ar",
+        "method": "lines",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.8036,
+        "mrr": 0.7321,
+        "ndcg": 0.7417,
+        "complete": [
+          16,
+          22,
+          23,
+          25,
+          27
+        ],
+        "cross": [
+          0,
+          1,
+          1,
+          1,
+          2
+        ],
+        "cross_total": 2,
+        "median": 0.5487,
+        "p95": 0.8044
+      },
+      {
+        "language": "ar",
+        "method": "coverage",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.7857,
+        "mrr": 0.7321,
+        "ndcg": 0.7279,
+        "complete": [
+          16,
+          21,
+          24,
+          25,
+          25
+        ],
+        "cross": [
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "cross_total": 2,
+        "median": 2.2954499999999998,
+        "p95": 3.0173
+      },
+      {
+        "language": "fr",
+        "method": "bm25",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.8889,
+        "mrr": 0.8611,
+        "ndcg": 0.8684,
+        "complete": [
+          12,
+          16,
+          17,
+          18,
+          18
+        ],
+        "cross": [
+          0,
+          3,
+          3,
+          3,
+          3
+        ],
+        "cross_total": 3,
+        "median": 0.28159999999999996,
+        "p95": 0.4807
+      },
+      {
+        "language": "fr",
+        "method": "lines",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.8889,
+        "mrr": 0.9167,
+        "ndcg": 0.881,
+        "complete": [
+          13,
+          15,
+          17,
+          18,
+          18
+        ],
+        "cross": [
+          0,
+          1,
+          3,
+          3,
+          3
+        ],
+        "cross_total": 3,
+        "median": 0.30195,
+        "p95": 0.5269
+      },
+      {
+        "language": "fr",
+        "method": "coverage",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.9444,
+        "mrr": 0.9167,
+        "ndcg": 0.9239,
+        "complete": [
+          13,
+          17,
+          17,
+          18,
+          18
+        ],
+        "cross": [
+          0,
+          3,
+          3,
+          3,
+          3
+        ],
+        "cross_total": 3,
+        "median": 0.86815,
+        "p95": 1.3137
+      }
+    ]
+  },
+  "energy-dev-listwise": {
+    "commit": "57cce0c4ba0543d555f13356435cac53e5b4223c",
+    "utc": "2027-01-02T13:04:09.836591+00:00",
+    "os": "Windows",
+    "python": "3.12.8",
+    "versions": {
+      "pypdf": "7.4.2",
+      "pypdfium2": "5.16.1",
+      "pillow": "13.0.0",
+      "document-intelligence": "0.1.0"
+    },
+    "methods": [
+      "bm25",
+      "listwise"
+    ],
+    "top_k": 2,
+    "seed": 42,
+    "chunk_chars": 800,
+    "model_digests": {
+      "qwen3-vl:2b-instruct": "afc393e3572c07db0bc84aa460d928a16c75f3fbb9ca9e0dccc4fbd2dafb573e"
+    },
+    "ollama": "0.40.22",
+    "builds": [
+      {
+        "document": "sdes",
+        "mode": "bm25",
+        "ms": 3.9332,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "bm25",
+        "ms": 5.9032,
+        "tokens": 0
+      },
+      {
+        "document": "sdes",
+        "mode": "listwise",
+        "ms": 4.5265,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "listwise",
+        "ms": 15.9637,
+        "tokens": 0
+      }
+    ],
+    "digest": "1c6caf9d23896cfbd1115789ec2882c83781631e137ab32204eb082bdcf6732e",
+    "ingestion_ms": {
+      "sdes": 977.7339,
+      "irena": 6374.7299
+    },
+    "summary": [
+      {
+        "language": "ar",
+        "method": "bm25",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.8929,
+        "mrr": 0.8036,
+        "ndcg": 0.8087,
+        "complete": [
+          17,
+          24
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 2,
+        "median": 0.85115,
+        "p95": 1.3432
+      },
+      {
+        "language": "ar",
+        "method": "listwise",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.8571,
+        "mrr": 0.8036,
+        "ndcg": 0.7993,
+        "complete": [
+          18,
+          23
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 2,
+        "median": 1335.07125,
+        "p95": 1883.8446
+      },
+      {
+        "language": "fr",
+        "method": "bm25",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.8889,
+        "mrr": 0.8611,
+        "ndcg": 0.8684,
+        "complete": [
+          12,
+          16
+        ],
+        "cross": [
+          0,
+          3
+        ],
+        "cross_total": 3,
+        "median": 0.29715,
+        "p95": 0.4917
+      },
+      {
+        "language": "fr",
+        "method": "listwise",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.8889,
+        "mrr": 0.8333,
+        "ndcg": 0.8479,
+        "complete": [
+          11,
+          16
+        ],
+        "cross": [
+          0,
+          3
+        ],
+        "cross_total": 3,
+        "median": 1360.14615,
+        "p95": 4026.6423
+      }
+    ]
+  },
+  "energy-dev-multilingual": {
+    "commit": "5855e90c12bfde82ec2a98f0dc5e4c911c6f890e",
+    "utc": "2027-01-02T13:05:56.720911+00:00",
+    "os": "Windows",
+    "python": "3.12.8",
+    "versions": {
+      "pypdf": "7.4.2",
+      "pypdfium2": "5.16.1",
+      "pillow": "13.0.0",
+      "document-intelligence": "0.1.0"
+    },
+    "methods": [
+      "bm25",
+      "dense",
+      "hybrid",
+      "qwen",
+      "qwen_hybrid"
+    ],
+    "top_k": 2,
+    "seed": 42,
+    "chunk_chars": 800,
+    "model_digests": {
+      "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+      "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+    },
+    "ollama": "0.40.22",
+    "builds": [
+      {
+        "document": "sdes",
+        "mode": "bm25",
+        "ms": 8.0493,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "bm25",
+        "ms": 9.8156,
+        "tokens": 0
+      },
+      {
+        "document": "sdes",
+        "mode": "dense",
+        "ms": 3213.4322,
+        "tokens": 6180
+      },
+      {
+        "document": "irena",
+        "mode": "dense",
+        "ms": 2347.1162,
+        "tokens": 16444
+      },
+      {
+        "document": "sdes",
+        "mode": "hybrid",
+        "ms": 252.5875,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "hybrid",
+        "ms": 272.4768,
+        "tokens": 0
+      },
+      {
+        "document": "sdes",
+        "mode": "qwen",
+        "ms": 5148.434,
+        "tokens": 6850
+      },
+      {
+        "document": "irena",
+        "mode": "qwen",
+        "ms": 15146.9253,
+        "tokens": 19818
+      },
+      {
+        "document": "sdes",
+        "mode": "qwen_hybrid",
+        "ms": 263.8756,
+        "tokens": 0
+      },
+      {
+        "document": "irena",
+        "mode": "qwen_hybrid",
+        "ms": 246.7537,
+        "tokens": 0
+      }
+    ],
+    "digest": "1c6caf9d23896cfbd1115789ec2882c83781631e137ab32204eb082bdcf6732e",
+    "ingestion_ms": {
+      "sdes": 896.183,
+      "irena": 4891.7125
+    },
+    "summary": [
+      {
+        "language": "ar",
+        "method": "bm25",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.8929,
+        "mrr": 0.8036,
+        "ndcg": 0.8087,
+        "complete": [
+          17,
+          24
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 2,
+        "median": 0.78755,
+        "p95": 1.2587
+      },
+      {
+        "language": "ar",
+        "method": "dense",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.1607,
+        "mrr": 0.1429,
+        "ndcg": 0.1384,
+        "complete": [
+          2,
+          4
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 2,
+        "median": 473.99974999999995,
+        "p95": 774.3593
+      },
+      {
+        "language": "ar",
+        "method": "hybrid",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.4464,
+        "mrr": 0.4464,
+        "ndcg": 0.4373,
+        "complete": [
+          11,
+          12
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 2,
+        "median": 499.8191,
+        "p95": 624.9267
+      },
+      {
+        "language": "ar",
+        "method": "qwen",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.5179,
+        "mrr": 0.4643,
+        "ndcg": 0.4743,
+        "complete": [
+          11,
+          14
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 2,
+        "median": 537.00855,
+        "p95": 608.2765
+      },
+      {
+        "language": "ar",
+        "method": "qwen_hybrid",
+        "queries": 30,
+        "answerable": 28,
+        "recall": 0.7679,
+        "mrr": 0.7143,
+        "ndcg": 0.7192,
+        "complete": [
+          17,
+          21
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 2,
+        "median": 616.1232,
+        "p95": 1363.2987
+      },
+      {
+        "language": "fr",
+        "method": "bm25",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.8889,
+        "mrr": 0.8611,
+        "ndcg": 0.8684,
+        "complete": [
+          12,
+          16
+        ],
+        "cross": [
+          0,
+          3
+        ],
+        "cross_total": 3,
+        "median": 0.43705,
+        "p95": 1.2678
+      },
+      {
+        "language": "fr",
+        "method": "dense",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.75,
+        "mrr": 0.7222,
+        "ndcg": 0.7153,
+        "complete": [
+          9,
+          13
+        ],
+        "cross": [
+          0,
+          2
+        ],
+        "cross_total": 3,
+        "median": 543.8972,
+        "p95": 721.0839
+      },
+      {
+        "language": "fr",
+        "method": "hybrid",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.8889,
+        "mrr": 0.7778,
+        "ndcg": 0.8069,
+        "complete": [
+          9,
+          16
+        ],
+        "cross": [
+          0,
+          3
+        ],
+        "cross_total": 3,
+        "median": 490.1898,
+        "p95": 680.3373
+      },
+      {
+        "language": "fr",
+        "method": "qwen",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.8889,
+        "mrr": 0.8333,
+        "ndcg": 0.8479,
+        "complete": [
+          11,
+          16
+        ],
+        "cross": [
+          0,
+          3
+        ],
+        "cross_total": 3,
+        "median": 758.5843,
+        "p95": 949.611
+      },
+      {
+        "language": "fr",
+        "method": "qwen_hybrid",
+        "queries": 20,
+        "answerable": 18,
+        "recall": 0.8333,
+        "mrr": 0.8056,
+        "ndcg": 0.8128,
+        "complete": [
+          11,
+          15
+        ],
+        "cross": [
+          0,
+          3
+        ],
+        "cross_total": 3,
+        "median": 538.5868,
+        "p95": 625.5337
+      }
+    ]
+  },
+  "hardware-multilingual": {
+    "commit": "2ac5970cfcf7e6bc37fe5a6cf8f471b18db44ed9",
+    "utc": "2027-01-02T13:08:31.507424+00:00",
+    "os": "Windows",
+    "python": "3.12.8",
+    "versions": {
+      "pypdf": "7.4.2",
+      "pypdfium2": "5.16.1",
+      "pillow": "13.0.0",
+      "document-intelligence": "0.1.0"
+    },
+    "methods": [
+      "bm25",
+      "dense",
+      "hybrid",
+      "qwen",
+      "qwen_hybrid"
+    ],
+    "top_k": 2,
+    "seed": 42,
+    "chunk_chars": 800,
+    "model_digests": {
+      "all-minilm:latest": "1b226e2802dbb772b5fc32a58f103ca1804ef7501331012de126ab22f67475ef",
+      "qwen3-embedding:0.6b": "ac6da0dfba84a81fdbfbaf330198c33cd77c4cdfc53e8bc50eb581914a15621d"
+    },
+    "ollama": "0.40.22",
+    "builds": [
+      {
+        "document": "uno",
+        "mode": "bm25",
+        "ms": 2.3513,
+        "tokens": 0
+      },
+      {
+        "document": "uno",
+        "mode": "dense",
+        "ms": 1335.0995,
+        "tokens": 1590
+      },
+      {
+        "document": "uno",
+        "mode": "hybrid",
+        "ms": 255.1077,
+        "tokens": 0
+      },
+      {
+        "document": "uno",
+        "mode": "qwen",
+        "ms": 1058.6423,
+        "tokens": 2188
+      },
+      {
+        "document": "uno",
+        "mode": "qwen_hybrid",
+        "ms": 246.593,
+        "tokens": 0
+      }
+    ],
+    "digest": "cfea1bb1e6a4d476702b0b7d722ee5da34f6562809f1fe158c853f4506774b12",
+    "ingestion_ms": {
+      "uno": 770.265
+    },
+    "summary": [
+      {
+        "language": "ar",
+        "method": "bm25",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.6875,
+        "mrr": 0.625,
+        "ndcg": 0.6094,
+        "complete": [
+          3,
+          5
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 0.15510000000000002,
+        "p95": 0.2228
+      },
+      {
+        "language": "ar",
+        "method": "dense",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.6875,
+        "mrr": 0.5,
+        "ndcg": 0.535,
+        "complete": [
+          2,
+          5
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 498.85135,
+        "p95": 742.911
+      },
+      {
+        "language": "ar",
+        "method": "hybrid",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.8125,
+        "mrr": 0.75,
+        "ndcg": 0.7344,
+        "complete": [
+          4,
+          6
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 445.02805,
+        "p95": 479.4487
+      },
+      {
+        "language": "ar",
+        "method": "qwen",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.6875,
+        "mrr": 0.6875,
+        "ndcg": 0.6555,
+        "complete": [
+          4,
+          5
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 519.92835,
+        "p95": 656.1346
+      },
+      {
+        "language": "ar",
+        "method": "qwen_hybrid",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.9375,
+        "mrr": 0.875,
+        "ndcg": 0.8594,
+        "complete": [
+          5,
+          7
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 548.0779,
+        "p95": 646.8306
+      },
+      {
+        "language": "en",
+        "method": "bm25",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.5,
+        "mrr": 0.4375,
+        "ndcg": 0.4539,
+        "complete": [
+          3,
+          4
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 0.1751,
+        "p95": 1.1273
+      },
+      {
+        "language": "en",
+        "method": "dense",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.75,
+        "mrr": 0.5625,
+        "ndcg": 0.6116,
+        "complete": [
+          3,
+          6
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 502.06690000000003,
+        "p95": 994.0584
+      },
+      {
+        "language": "en",
+        "method": "hybrid",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.625,
+        "mrr": 0.5,
+        "ndcg": 0.5327,
+        "complete": [
+          3,
+          5
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 448.1826,
+        "p95": 541.6521
+      },
+      {
+        "language": "en",
+        "method": "qwen",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 1.0,
+        "mrr": 0.9375,
+        "ndcg": 0.9539,
+        "complete": [
+          6,
+          8
+        ],
+        "cross": [
+          0,
+          1
+        ],
+        "cross_total": 1,
+        "median": 535.5328,
+        "p95": 682.0932
+      },
+      {
+        "language": "en",
+        "method": "qwen_hybrid",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.8125,
+        "mrr": 0.75,
+        "ndcg": 0.7344,
+        "complete": [
+          4,
+          6
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 542.78865,
+        "p95": 697.4385
+      },
+      {
+        "language": "fr",
+        "method": "bm25",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.6875,
+        "mrr": 0.625,
+        "ndcg": 0.6272,
+        "complete": [
+          4,
+          5
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 0.18385,
+        "p95": 0.3973
+      },
+      {
+        "language": "fr",
+        "method": "dense",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.6875,
+        "mrr": 0.5,
+        "ndcg": 0.535,
+        "complete": [
+          2,
+          5
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 474.90355,
+        "p95": 643.5426
+      },
+      {
+        "language": "fr",
+        "method": "hybrid",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.8125,
+        "mrr": 0.6875,
+        "ndcg": 0.7061,
+        "complete": [
+          4,
+          6
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 447.04095,
+        "p95": 625.3649
+      },
+      {
+        "language": "fr",
+        "method": "qwen",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.8125,
+        "mrr": 0.8125,
+        "ndcg": 0.7805,
+        "complete": [
+          5,
+          6
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 499.20180000000005,
+        "p95": 751.5071
+      },
+      {
+        "language": "fr",
+        "method": "qwen_hybrid",
+        "queries": 10,
+        "answerable": 8,
+        "recall": 0.8125,
+        "mrr": 0.6875,
+        "ndcg": 0.7061,
+        "complete": [
+          4,
+          6
+        ],
+        "cross": [
+          0,
+          0
+        ],
+        "cross_total": 1,
+        "median": 535.80665,
+        "p95": 621.8173
+      }
+    ]
+  }
+}

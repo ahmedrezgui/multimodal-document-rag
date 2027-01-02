@@ -141,6 +141,22 @@ test('switches between recorded evaluation splits', async ({ page }, info) => {
   await expect(page.getByLabel('Split')).toHaveValue('development')
 })
 
+test('shows matched development trials at alternative cutoffs', async ({ page }, info) => {
+  await page.goto('/#results')
+  await page.getByLabel('Benchmark').selectOption('development')
+  const arabic = page.getByRole('region', { name: 'Arabic', exact: true })
+  await expect(arabic.getByText('51.79%')).toBeVisible()
+  await page.screenshot({ path: info.outputPath('development.png'), fullPage: true })
+  await page.getByLabel('Development experiment').selectOption('energy-dev-coverage')
+  await page.getByLabel('Coverage cutoff').selectOption('5')
+  await expect(arabic.getByRole('row').filter({ hasText: 'keywords' })).toContainText('28 / 28')
+  await page.getByLabel('Development experiment').selectOption('hardware-multilingual')
+  await expect(page.getByLabel('Coverage cutoff')).toHaveValue('2')
+  await expect(arabic.getByText('93.75%')).toBeVisible()
+  await page.setViewportSize({ width: 360, height: 800 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360)
+})
+
 test('compares energy reports and complete evidence sets on mobile and desktop', async ({ page }, info) => {
   await page.goto('/#results')
   await page.getByLabel('Benchmark').selectOption('energy')

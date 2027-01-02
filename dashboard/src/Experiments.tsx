@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Development } from './Development'
 import report from './results.json'
 import hardware from './hardware.json'
 import energy from './energy.json'
@@ -62,9 +63,10 @@ export function Experiments() {
               <option value="v1">Recorders · v1</option>
               <option value="hardware">Hardware · v2</option>
               <option value="energy">Energy · v3</option>
+              <option value="development">Development runs</option>
             </select>
           </label>
-          {reports ? <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
+          {dataset === 'development' ? null : reports ? <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
             Report set
             <select value={scope} onChange={event => setScope(event.target.value as keyof typeof energyScopes)}
               className="rounded-lg border border-line bg-surface p-3">
@@ -90,6 +92,7 @@ export function Experiments() {
           </label>}
         </div>
       </div>
+      {dataset === 'development' ? <Development /> :
       <section className="panel min-w-0 p-5 sm:p-7">
         <h2 className="text-lg font-semibold">{reports ? energyScopes[scope] :
           board ? 'Arduino UNO R3 · multilingual queries' : 'Synthetic recorder corpus · v1'}</h2>
@@ -124,7 +127,7 @@ export function Experiments() {
           {!reports && ' With this sample size, p95 is the slowest query.'} Times exclude indexing and answer generation.
         </p>
         <p className="mt-3 text-xs text-muted">Recorded {run.utc.slice(0, 10)} UTC · {run.os} · commit {run.commit.slice(0, 7)}</p>
-      </section>
+      </section>}
       {reports && <Coverage language={scope} />}
     </>
   )
