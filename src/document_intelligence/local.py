@@ -9,6 +9,8 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from document_intelligence.config import Settings
 
 EMBED = "all-minilm:latest"
+MULTILINGUAL = "qwen3-embedding:0.6b"
+DIMENSIONS = {EMBED: 384, MULTILINGUAL: 1024}
 VISION = "qwen3-vl:2b-instruct"
 
 
@@ -22,7 +24,10 @@ class Vectors(BaseModel):
 
 
 class LocalModels:
-    def __init__(self, timeout: int = 90) -> None:
+    def __init__(self, timeout: int = 90, *, embedding: str = EMBED) -> None:
+        if embedding not in DIMENSIONS:
+            raise ModelError("invalid_embedding_model")
+        self.embedding = embedding
         if not Settings().local_models:
             raise ModelError("local_models_disabled")
         self.deadline = monotonic() + timeout
@@ -64,18 +69,20 @@ class LocalModels:
         return self.digests[name]
 
     def embed(self, texts: list[str]) -> list[list[float]]:
-        self.digest(EMBED)
+        self.digest(self.embedding)
         if len(texts) > 128:
             raise ModelError("embedding_limit")
         values = []
         for i in range(0, len(texts), 16):
             batch = texts[i : i + 16]
-            data = self.call("embed", {"model": EMBED, "input": batch, "truncate": True})
+            data = self.call("embed", {"model": self.embedding, "input": batch, "truncate": True})
             try:
                 vectors = Vectors.model_validate(data).embeddings
             except ValidationError as exc:
                 raise ModelError("invalid_model_response") from exc
-            if len(vectors) != len(batch) or any(len(v) != 384 for v in vectors):
+            if len(vectors) != len(batch) or any(
+                len(v) != DIMENSIONS[self.embedding] for v in vectors
+            ):
                 raise ModelError("invalid_model_response")
             values.extend(vectors)
         return values

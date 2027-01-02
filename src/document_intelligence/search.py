@@ -4,14 +4,17 @@ from typing import Literal
 
 from document_intelligence.coverage import complementary, passages
 from document_intelligence.ingestion import IngestionError
-from document_intelligence.local import LocalModels
+from document_intelligence.local import EMBED, MULTILINGUAL, LocalModels
 from document_intelligence.registry import Registry
 from document_intelligence.retrieval import Hit, Index, Method, fuse
 from document_intelligence.vision import transcribe, visual
 
-type Mode = Method | Literal["ocr", "visual", "multimodal", "coverage", "lines"]
+type Mode = (
+    Method | Literal["ocr", "visual", "multimodal", "coverage", "lines", "qwen", "qwen_hybrid"]
+)
 CPU_MODES = ("bm25", "lines", "coverage")
-MODES = (*CPU_MODES, "dense", "hybrid", "reranked", "ocr", "visual", "multimodal")
+STANDARD_MODES = (*CPU_MODES, "dense", "hybrid", "reranked", "ocr", "visual", "multimodal")
+MODES = (*STANDARD_MODES, "qwen", "qwen_hybrid")
 
 
 class Search:
@@ -21,7 +24,8 @@ class Search:
             raise IngestionError("document_not_found")
         self.store = store
         self.mode = mode
-        self.models = None if mode in CPU_MODES else LocalModels()
+        embedding = MULTILINGUAL if mode in {"qwen", "qwen_hybrid"} else EMBED
+        self.models = None if mode in CPU_MODES else LocalModels(embedding=embedding)
         readings = transcribe(doc, store, self.models) if mode == "ocr" and self.models else []
         self.index = Index(
             doc, readings, passages=passages(doc) if mode in {"lines", "coverage"} else None
@@ -40,4 +44,6 @@ class Search:
         if self.mode == "coverage":
             return complementary(self.index, question, k)
         method = "bm25" if self.mode in {"ocr", "lines"} else self.mode
+        if self.mode in {"qwen", "qwen_hybrid"}:
+            method = "dense" if self.mode == "qwen" else "hybrid"
         return self.index.search(question, method, k, self.models)

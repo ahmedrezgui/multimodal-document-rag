@@ -10,7 +10,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from document_intelligence.ingestion import Document
-from document_intelligence.local import EMBED, LocalModels, Vectors
+from document_intelligence.local import EMBED, MULTILINGUAL, LocalModels, Vectors
 from document_intelligence.registry import Registry
 
 type Method = Literal["bm25", "dense", "hybrid", "reranked"]
@@ -101,15 +101,17 @@ class Index:
         if not self.spans:
             return
         signature = sha256("|".join(h.id for h in self.spans).encode()).hexdigest()
-        key = f"{self.doc.parser}:{EMBED}:{models.digest(EMBED)}:{signature}"
-        cached = store.feature(self.doc.id, "dense", key) if store else None
+        model = models.embedding
+        key = f"{self.doc.parser}:{model}:{models.digest(model)}:{signature}"
+        slot = "dense" if model == EMBED else "dense-qwen"
+        cached = store.feature(self.doc.id, slot, key) if store else None
         if cached:
             self.vectors = Vectors.model_validate_json(cached).embeddings
             return
         self.vectors = models.embed([h.text for h in self.spans])
         if store:
             store.save_feature(
-                self.doc.id, "dense", key, Vectors(embeddings=self.vectors).model_dump_json()
+                self.doc.id, slot, key, Vectors(embeddings=self.vectors).model_dump_json()
             )
 
     def sparse(self, question: str) -> list[Hit]:
@@ -137,7 +139,10 @@ class Index:
             raise ValueError("invalid_method")
         if not self.spans:
             return []
-        query = models.embed([question])[0]
+        prompt = question
+        if models.embedding == MULTILINGUAL:
+            prompt = "Instruct: Retrieve passages that answer the question\nQuery: " + question
+        query = models.embed([prompt])[0]
         results = [
             hit.model_copy(update={"score": cosine(query, vector)})
             for hit, vector in zip(self.spans, self.vectors, strict=True)

@@ -22,7 +22,7 @@ from document_intelligence.energy import prepare_energy
 from document_intelligence.local import LocalModels
 from document_intelligence.metrics import page_metrics
 from document_intelligence.registry import Registry
-from document_intelligence.search import CPU_MODES, MODES, Search
+from document_intelligence.search import CPU_MODES, STANDARD_MODES, Search
 
 ROOT = Path(__file__).resolve().parents[1]
 ENERGY_SPLITS = {"energy-dev": "development", "energy-test": "held-out"}
@@ -182,7 +182,7 @@ def run(
                 if q["document"] != src["key"]:
                     continue
                 if search.models:
-                    search.models = LocalModels()
+                    search.models = LocalModels(embedding=search.models.embedding)
                 start = perf_counter()
                 hits = search.query(q["question"], depth)
                 pages = [h.page for h in hits]
@@ -247,9 +247,12 @@ if __name__ == "__main__":
     suites.add_argument(
         "--coverage", action="store_true", help="Compare CPU passage and coverage methods"
     )
+    suites.add_argument(
+        "--multilingual", action="store_true", help="Compare MiniLM and Qwen3 against BM25"
+    )
     cli.add_argument("--output", type=Path)
     args = cli.parse_args()
-    suffix = "-coverage" if args.coverage else ""
+    suffix = "-coverage" if args.coverage else "-multilingual" if args.multilingual else ""
     destination = args.output or ROOT / "reports/generated" / f"{args.split}{suffix}.json"
     methods = ("bm25",)
     if args.text:
@@ -257,7 +260,9 @@ if __name__ == "__main__":
     elif args.coverage:
         methods = CPU_MODES
     elif args.full:
-        methods = MODES
+        methods = STANDARD_MODES
+    elif args.multilingual:
+        methods = ("bm25", "dense", "hybrid", "qwen", "qwen_hybrid")
     with TemporaryDirectory() as temp:
         run(
             destination,
