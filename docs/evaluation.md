@@ -1,5 +1,7 @@
 # Measuring retrieval and answers
 
+See the [development comparisons](case-study.md) for multilingual embeddings, reranking, coverage by cutoff and local concurrency measurements.
+
 The real-document benchmarks cover 100 distinct reviewed questions. The [v2 hardware pilot](../benchmark/v2/README.md) counts ten questions once each across their English, French and Arabic translations. The [v3 energy study](../benchmark/v3/README.md#recorded-results) adds 90 questions across four reports, with 40 held out by publisher family. Both studies measure retrieval. The answer audit below covers synthetic documents only.
 
 The [reviewed v1 benchmark](../benchmark/v1/README.md) contains two synthetic recorder manuals and ten questions. Each document contributes one text, table, cross-page, chart and unanswerable question. Atlas is English development data. Orion is French held-out data. A shared template and one language per split prevent any language comparison.
@@ -74,6 +76,6 @@ uv run --locked python scripts/evaluate.py --full --split development
 uv run --locked python scripts/evaluate.py --full --split probes
 ```
 
-For v1 the evaluator rebuilds the synthetic corpus in temporary storage. It defaults to development and BM25. Use `--output PATH` to preserve a run before repeating it. Otherwise it replaces `reports/generated/SPLIT.json`. Full v1 runs compare seven retrieval modes, recording answers for BM25 and direct vision. Use `--split held-out` or `--split all` only for a frozen comparison. To reproduce the original six modes, use a separate checkout of `1fd1df3` with the recorded model digests and run `uv run --locked python scripts/evaluate.py --full` there. That version scored both splits by default.
+For v1 the evaluator rebuilds the synthetic corpus in temporary storage. It defaults to development and BM25. Use `--output PATH` to preserve a run before repeating it. Otherwise it replaces `reports/generated/SPLIT.json`. Full v1 runs compare nine retrieval modes, recording answers for BM25 and direct vision. Use `--split held-out` or `--split all` only for a frozen comparison. To reproduce the original six modes, use a separate checkout of `1fd1df3` with the recorded model digests and run `uv run --locked python scripts/evaluate.py --full` there. That version scored both splits by default.
 
 For the next independent test, use new manuals with varied layouts, more cases per modality and independently reviewed support for each claim. Freeze the evaluation before further tuning.

@@ -12,7 +12,7 @@ Download the linked 346 kB PDF once. Save it as `data/hardware-v2/uno.pdf`, or p
 uv run --locked python scripts/evaluate.py --split hardware
 ```
 
-The evaluator reads only the specified local file. A size or digest mismatch stops the run before ingestion. The default BM25 run needs no model. With [local inference enabled](../../docs/architecture.md#local-inference), add `--full` to compare the seven retrieval modes. The hardware run skips answer generation and stores rankings, timings and summaries by query language in `reports/generated/hardware.json`. The original v1 benchmark and dashboard snapshot remain separate.
+The evaluator reads only the specified local file. A size or digest mismatch stops the run before ingestion. The default BM25 run needs no model. With [local inference enabled](../../docs/architecture.md#local-inference), add `--full` to compare the nine standard retrieval modes. The hardware run skips answer generation and stores rankings, timings and summaries by query language in `reports/generated/hardware.json`. The original v1 benchmark and dashboard snapshot remain separate.
 
 ## Recorded text comparison
 

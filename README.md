@@ -2,7 +2,9 @@
 
 Find the page that supports a claim in a technical PDF. Folio ranks evidence, shows an excerpt or a locally generated answer, and opens each citation alongside the original page.
 
-**Try it on CPU** with keyword search, table lookups, exact excerpts and a page viewer. Optional local models add dense search, hybrid ranking, OCR, visual retrieval and generated answers. The React dashboard compares three recorded benchmarks, including **100 human-reviewed questions across five real PDFs**.
+**Try it on CPU** with search across selected PDFs, linked table answers, page highlights and a retrieval inspector. Optional local models add dense search, hybrid ranking, OCR, visual retrieval and generated answers. The React dashboard compares three recorded benchmarks, including **100 human-reviewed questions across five real PDFs**.
+
+[Guided demo and engineering case study](docs/case-study.md) · [Reproduce 650 development rankings](docs/case-study.md#reproduce)
 
 ![Folio displaying the Burst result and its source table on page two of Atlas](docs/workspace.png)
 
@@ -74,7 +76,7 @@ flowchart LR
 - [Energy report benchmark, sources and failure analysis](benchmark/v3/README.md)
 - [Tests, CI and development](docs/development.md)
 
-This is a local single-user application. It has no authentication and stores PDFs and derived data unencrypted. Use trusted inputs on loopback. Generated readings can be wrong. Check the cited pages.
+This is a local single-user application. Optional [API access controls](docs/architecture.md#workspace-controls) protect the local workspace. PDFs and derived data are stored unencrypted. Use trusted inputs on loopback. Generated readings can be wrong. Check the cited pages.
 
 ## Licensing
 

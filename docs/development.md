@@ -77,7 +77,7 @@ The Chromium run writes desktop and mobile captures to `dashboard/test-results/`
 
 ## Data and access
 
-Use loopback addresses for this single-user demo. There is no authentication. [Local inference](architecture.md#local-inference) is optional. The [local registry](ingestion.md) stores originals, extracted text and derived features. Browser tests use a separate registry under the test output directory. The startup event contains status, version and environment. The documented command disables Uvicorn access logs. Browser assets are served locally. Dependency installation and browser setup require access to package registries and download hosts.
+Use loopback addresses for this single-user demo. API password protection is optional. Run tests with the [workspace controls](architecture.md#workspace-controls) unset. [Local inference](architecture.md#local-inference) is optional. The [local registry](ingestion.md) stores originals, extracted text and derived features. Browser tests use a separate registry under the test output directory. The startup event contains status, version and environment. The documented command disables Uvicorn access logs. Browser assets are served locally. Dependency installation and browser setup require access to package registries and download hosts.
 
 The Python lockfile is [uv.lock](../uv.lock). The dashboard uses [package-lock.json](../dashboard/package-lock.json). When changing frontend dependencies, review the [bundled notices](../dashboard/public/third-party-notices.txt), including the Inter font and Lucide icons.
 
